@@ -351,6 +351,107 @@ from tests.test_webhook_security import (
 )
 
 
+def test_domain_queries_not_falsely_rejected_across_modes():
+    """Ensure genuine portal starter & emotional relationship queries bypass false out-of-scope boilerplate."""
+    from src.generator import OpenAIGeneratorService
+    gen = OpenAIGeneratorService(api_key="mock-test-key")
+
+    low_chunks = [
+        {
+            "id": "c1",
+            "document_name": "PLATFORM_PORTAL_GUIDE.md",
+            "text": "Open the Login page and go to your Course Dashboard to begin.",
+            "vector_score": 0.18,
+            "rerank_score": 0.01,
+            "score": 0.01,
+        }
+    ]
+
+    mock_client = MagicMock()
+    mock_choice = MagicMock()
+    mock_choice.message.content = "Open your Course Dashboard to get started."
+    mock_client.chat.completions.create.return_value.choices = [mock_choice]
+
+    with patch.object(OpenAIGeneratorService, "client", mock_client):
+        plat_res = gen.generate_answer(
+            query="Where do I start?",
+            retrieved_chunks=low_chunks,
+            mode="platform",
+        )
+        assert plat_res.get("out_of_domain") is not True
+        assert "Course Dashboard" in plat_res["answer"]
+
+        clin_res = gen.generate_answer(
+            query="Why do I keep overthinking and pulling away when dating?",
+            retrieved_chunks=low_chunks,
+            mode="generic",
+        )
+        assert clin_res.get("out_of_domain") is not True
+
+        sales_res = gen.generate_answer(
+            query="Do you offer a bundle or coaching membership?",
+            retrieved_chunks=low_chunks,
+            mode="sales",
+        )
+        assert sales_res.get("out_of_domain") is not True
+
+
+def test_stream_empty_primary_falls_back_to_secondary_and_handles_course_inquiry(monkeypatch):
+    """Ensure streaming handles clinical course inquiries and falls back cleanly when primary returns empty content."""
+    from types import SimpleNamespace
+    from src.generator import OpenAIGeneratorService
+
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk-mock")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-mock")
+    gen = OpenAIGeneratorService()
+
+    # 1. Course inquiry in generic streaming mode with empty chunks routes to Program Advisor guidance
+    events = list(
+        gen.generate_answer_stream(
+            query="What courses do you offer?",
+            retrieved_chunks=[],
+            mode="generic",
+        )
+    )
+    done_ev = [e for e in events if e.get("done")][-1]
+    assert "Program Advisor" in done_ev["full_answer"]
+
+    # 2. Primary stream returning empty tokens falls back to secondary LLM instead of out-of-scope boilerplate
+    mock_primary = MagicMock()
+    mock_primary.chat.completions.create.return_value = iter(
+        [SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=None))])]
+    )
+    mock_fallback = MagicMock()
+    mock_fb_choice = MagicMock()
+    mock_fb_choice.message.content = "Fallback grounded answer on anxious attachment."
+    mock_fallback.chat.completions.create.return_value.choices = [mock_fb_choice]
+
+    gen._client = mock_primary
+    gen._fallback_client = mock_fallback
+
+    fb_events = list(
+        gen.generate_answer_stream(
+            query="Explain anxious attachment",
+            retrieved_chunks=[
+                {
+                    "id": "c1",
+                    "document_name": "Attachment.pdf",
+                    "text": "Anxious attachment reflects fear of abandonment.",
+                    "vector_score": 0.85,
+                    "rerank_score": 0.85,
+                    "score": 0.85,
+                }
+            ],
+            mode="generic",
+        )
+    )
+    fb_done = [e for e in fb_events if e.get("done")][-1]
+    assert "Fallback grounded answer" in fb_done["full_answer"]
+    assert "outside the scope" not in fb_done["full_answer"]
+
+
+
 
 
 

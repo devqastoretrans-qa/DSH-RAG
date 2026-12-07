@@ -60,6 +60,46 @@ COURSE_INQUIRY_REGEX = re.compile(
 )
 
 
+def _extract_first_name(user_profile: Optional[Dict[str, Any]]) -> str:
+    """Extracts a clean first name for greeting salutations, falling back to 'there'."""
+    profile = user_profile or {}
+    greeting_name = (
+        profile.get("first_name")
+        or profile.get("name")
+        or profile.get("display_name")
+        or "there"
+    )
+    clean = str(greeting_name).strip()
+    if not clean or clean.lower() in ("there", "guest", "website visitor", "visitor", "none", "null", "anonymous", "unauthenticated"):
+        return "there"
+    return clean.split()[0] if " " in clean else clean
+
+
+def build_vague_distress_reply(user_profile: Optional[Dict[str, Any]]) -> str:
+    """Diagnostic prompt for brief low-entropy emotional distress messages."""
+    greeting_name = _extract_first_name(user_profile)
+    return (
+        f"Hi {greeting_name},\n\n"
+        "I hear you, and it is completely understandable to feel overwhelmed when navigating relationship pain. You don't have to carry it all alone or figure everything out at once.\n\n"
+        "To help me give you the most relevant guidance and frameworks from Dr. Sarah Hensley, which of these feels closest to what you're experiencing right now?\n\n"
+        "1. **Anxious triggers**: Feeling panicked, intense fear of abandonment, hyper-fixating, or waiting anxiously by your phone?\n"
+        "2. **Avoidant withdrawal**: Feeling overwhelmed or suffocated, or experiencing your partner pulling away, shutting down, or going cold?\n"
+        "3. **Conflict & communication**: Dealing with repeated circular arguments, walking on eggshells, or struggling to set a firm boundary?\n\n"
+        "Tell me a little more about what's going on, and we can unpack it together step-by-step."
+    )
+
+
+def build_course_inquiry_reply(user_profile: Optional[Dict[str, Any]]) -> str:
+    """Guidance reply when a user asks about courses/pricing inside Clinical mode."""
+    greeting_name = _extract_first_name(user_profile)
+    return (
+        f"Hi {greeting_name},\n\n"
+        "Dr. Sarah Hensley offers several specialized masterclasses, guided workbooks, and deep-dive transformation programs—including dedicated tracks for anxious, avoidant, and secure attachment.\n\n"
+        "Because I am focused strictly on clinical education and relationship theory here, I recommend switching to our **Program Advisor** mode or visiting Dr. Hensley's official website at [drsarahhensley.com](https://drsarahhensley.com) to explore specific course offerings, syllabus details, and current enrollment pricing!\n\n"
+        "If you have questions about attachment dynamics, nervous system soothing, or communication frameworks, I'm here to guide you."
+    )
+
+
 def _build_fast_response(
     answer_text: str,
     ai_model: str,
@@ -244,24 +284,7 @@ def execute_rag_pipeline(
 
     # 2.2 Tier 0.5: Vague / Low-Entropy Distress Diagnostic Router (Clinical / Sales lanes only)
     if mode != "platform" and VAGUE_DISTRESS_REGEX.match(clean_query):
-        greeting_name = (
-            user_profile.get("first_name")
-            or user_profile.get("name")
-            or user_profile.get("display_name")
-            or "there"
-        )
-        if " " in str(greeting_name).strip():
-            greeting_name = str(greeting_name).strip().split()[0]
-
-        distress_text = (
-            f"Hi {greeting_name},\n\n"
-            "I hear you, and it is completely understandable to feel overwhelmed when navigating relationship pain. You don't have to carry it all alone or figure everything out at once.\n\n"
-            "To help me give you the most relevant guidance and frameworks from Dr. Sarah Hensley, which of these feels closest to what you're experiencing right now?\n\n"
-            "1. **Anxious triggers**: Feeling panicked, intense fear of abandonment, hyper-fixating, or waiting anxiously by your phone?\n"
-            "2. **Avoidant withdrawal**: Feeling overwhelmed or suffocated, or experiencing your partner pulling away, shutting down, or going cold?\n"
-            "3. **Conflict & communication**: Dealing with repeated circular arguments, walking on eggshells, or struggling to set a firm boundary?\n\n"
-            "Tell me a little more about what's going on, and we can unpack it together step-by-step."
-        )
+        distress_text = build_vague_distress_reply(user_profile)
         logger.info(f"[RAG] Vague distress diagnostic triggered for user '{user_id}' on query: '{clean_query}'")
         return _build_fast_response(
             answer_text=distress_text,
@@ -277,21 +300,7 @@ def execute_rag_pipeline(
 
     # 2.3 Tier 0.7: Explicit Course / Masterclass Inquiry in Clinical Mode (<15ms instant response)
     if mode == "generic" and COURSE_INQUIRY_REGEX.search(clean_query):
-        greeting_name = (
-            user_profile.get("first_name")
-            or user_profile.get("name")
-            or user_profile.get("display_name")
-            or "there"
-        )
-        if " " in str(greeting_name).strip():
-            greeting_name = str(greeting_name).strip().split()[0]
-
-        course_text = (
-            f"Hi {greeting_name},\n\n"
-            "Dr. Sarah Hensley offers several specialized masterclasses, guided workbooks, and deep-dive transformation programs—including dedicated tracks for anxious, avoidant, and secure attachment.\n\n"
-            "Because I am focused strictly on clinical education and relationship theory here, I recommend switching to our **Program Advisor** mode or visiting Dr. Hensley's official website at [drsarahhensley.com](https://drsarahhensley.com) to explore specific course offerings, syllabus details, and current enrollment pricing!\n\n"
-            "If you have questions about attachment dynamics, nervous system soothing, or communication frameworks, I'm here to guide you."
-        )
+        course_text = build_course_inquiry_reply(user_profile)
         logger.info(f"[RAG] Course inquiry redirection triggered for user '{user_id}' on query: '{clean_query}'")
         return _build_fast_response(
             answer_text=course_text,

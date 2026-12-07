@@ -113,12 +113,12 @@ OFF_TOPIC_REGEX = re.compile(
 )
 
 CLINICAL_DOMAIN_REGEX = re.compile(
-    r"\b(attachment|anxious|avoidant|fearful|dismissive|abandonment|nervous\s+system|hyperarousal|hyper[-_\s]?vigilan|somatic|emotional\s+regulation|down[-_\s]?regulat|calm|sooth|grounding|panic|trigger|triggers|solace|dare\s+soft|1[:\-\s]*1[:\-\s]*1|boundary|repair\s+script|relationship|partner|intimacy|protest\s+behavior|deactivat|hyperactivat|core\s+wound|rumination|enmesh|codependen|conflict)\b",
+    r"\b(attachment|anxious|avoidant|fearful|dismissive|abandonment|nervous\s+system|hyperarousal|hyper[-_\s]?vigilan|somatic|emotional\s+regulation|down[-_\s]?regulat|calm|sooth\w*|grounding|panic\w*|trigger\w*|solace|dare\s+soft|1[:\-\s]*1[:\-\s]*1|boundary|boundaries|repair\s+script|relationship\w*|partner\w*|intimacy|protest\s+behavior\w*|deactivat\w*|hyperactivat\w*|core\s+wound\w*|rumination|enmesh\w*|codependen\w*|conflict\w*|love|dating|marriage|married|breakup\w*|divorce|trust|jealous\w*|insecur\w*|reassur\w*|hurt|grief|lonely|loneliness|emotion\w*|feelings?|communicat\w*|argu\w*|fight\w*|withdraw\w*|pull(?:ing)?\s+away|shut(?:ting)?\s+down|ghost\w*|bread\s*crumb\w*|mixed\s+signals|hot\s+and\s+cold|toxic|narciss\w*|gaslight\w*|trauma|heal\w*|journal\w*|workbook\w*|reflection\w*|mindful\w*|breath\w*|pattern\w*|cycle\w*|fear\w*|afraid|scared|worr\w*|overthink\w*|overwhelm\w*|guilt|shame|resentment|self[- ]?sabotage|people[- ]?pleas\w*|co[- ]?regulat\w*|secure|couple\w*|spouse|husband|wife|boyfriend|girlfriend|ex)\b",
     re.IGNORECASE
 )
 
 PLATFORM_DOMAIN_REGEX = re.compile(
-    r"\b(login|log\s*in|sign\s*in|sign\s*up|password|reset|forgot|account|profile|dashboard|portal|website|site|menu|button|page|link|url|tab|billing|invoice|receipt|subscription|cancel|refund|return|payment|afterpay|klarna|insurance|hsa|card|checkout|workbook|download|pdf|ebook|ebooks|video|audio|module|lesson|course|courses|access|enroll|certificate|support|ticket|contact|email|phone|browser|mobile|app|error|navigate|setting|settings|member|membership|community|forum|forums|group\s*call|hybrid|cohort|couples|coach|coaching|reschedule|replay|replays|webinar|podcast|affiliate|onboarding|testimonials|zoom|where\s+(?:is|can\s+i\s+find)|how\s+(?:do|can)\s+i)\b",
+    r"\b(login|log\s*in|sign\s*in|sign\s*up|password|reset|forgot|account|profile|dashboard|portal|website|site|menu|button|page|link|url|tab|billing|invoice|receipt|subscription|cancel|refund|return|payment|afterpay|klarna|insurance|hsa|card|checkout|workbook|download|pdf|ebook|ebooks|video|audio|module|lesson|course|courses|access|enroll|certificate|support|ticket|contact|email|phone|browser|mobile|app|error|navigat\w*|setting|settings|member|membership|community|forum|forums|group\s*call|hybrid|cohort|couples|coach|coaching|reschedule|replay|replays|webinar|podcast|affiliate|onboarding|testimonials|zoom|start|started|begin|first\s+step|guide|walkthrough|overview|helpdesk|where\s+(?:is|are|do|should|can)\s+i|how\s+(?:do|can|to)\s+(?:i|use))\b",
     re.IGNORECASE
 )
 
@@ -222,7 +222,8 @@ class OpenAIGeneratorService:
         # Strictly check for genuine greetings / salutations / pleasantries
         is_greeting = bool(re.search(
             r"^(hi|hello|hey|greetings|good\s+(morning|afternoon|evening|day)|"
-            r"who\s+are\s+you|what\s+can\s+you\s+do|how\s+can\s+you\s+help|what\s+is\s+this|"
+            r"who\s+are\s+you|what\s+can\s+you\s+do|how\s+can\s+(?:you|i)\s+(?:help|start|begin)|"
+            r"where\s+do\s+i\s+start|can\s+you\s+help(?:\s+me)?|what\s+is\s+this|"
             r"thanks|thank\s+you|help)\b",
             clean_q
         ))
@@ -466,14 +467,14 @@ class OpenAIGeneratorService:
             return bool(CLINICAL_DOMAIN_REGEX.search(query) or OWNER_DOMAIN_REGEX.search(query))
         if mode == "coaching":
             coaching_match = bool(re.search(
-                r"\b(text|message|respond|reply|response|say|partner|ex|husband|wife|boyfriend|girlfriend|spouse|argue|argument|fight|fighting|defensive|defensiveness|appreciate|appreciated|appreciation|never\s+enough|enough|fear|afraid|scared|anxious|anxiety|avoidant|wound|wounding|solace|boundary|ladder|talk|conversation|conflict|unmet\s+need|need|needs|validation|validate|script)\b",
+                r"\b(text|message|respond|reply|response|say|partner|ex|husband|wife|boyfriend|girlfriend|spouse|argue|argument|fight|fighting|defensive|defensiveness|appreciate|appreciated|appreciation|never\s+enough|enough|fear|afraid|scared|anxious|anxiety|avoidant|wound|wounding|solace|boundary|ladder|talk|conversation|conflict|unmet\s+need|need|needs|validation|validate|script|feel|feeling|felt|hurt|sad|angry|mad|upset|frustrat\w*|overwhelm\w*|tight|chest|stomach|body|somatic|breath\w*|calm|stuck|confused|lonely|jealous\w*|trust|betray\w*|distant|distance|cold|silent|silence|ignore\w*|apolog\w*|repair|help)\b",
                 query,
                 re.I,
             ))
             return coaching_match or bool(CLINICAL_DOMAIN_REGEX.search(query))
         if mode == "learning":
             learning_match = bool(re.search(
-                r"\b(module|lesson|course|curriculum|exercise|exercises|homework|prompt|prompts|reflection|reflections|workbook|workbooks|study|concept|concepts|theory|attachment|chapter|syllabus|hint|hints)\b",
+                r"\b(module|lesson|course|curriculum|exercise|exercises|homework|prompt|prompts|reflection|reflections|workbook|workbooks|study|concept|concepts|theory|attachment|chapter|syllabus|hint|hints|quiz|practice|explain|example|summary|summarize|section|assignment|learn|understand|review)\b",
                 query,
                 re.I,
             ))
@@ -481,12 +482,30 @@ class OpenAIGeneratorService:
         has_sales_match = (
             mode == "sales"
             and bool(re.search(
-                r"\b(course|program|class|masterclass|pricing|price|cost|buy|enroll|session|consult|workbook|book|recommend|help|anxious|avoidant|attachment|relationship|ex|breakup|dating|partner|spiral|text)\b",
+                r"\b(course|courses|program|programs|class|classes|masterclass|masterclasses|pricing|price|cost|buy|enroll|session|sessions|consult|consultation|workbook|workbooks|book|books|recommend|help|bundle|bundles|coaching|membership|join|sign\s*up|offer|offers|offering|start|get\s+started|fee|payment|subscription|webinar|group\s*call|hybrid|1[- ]on[- ]1|1:1|anxious|avoidant|attachment|relationship|ex|breakup|dating|partner|spiral|text)\b",
                 query,
                 re.I,
             ))
         )
         return has_sales_match or bool(CLINICAL_DOMAIN_REGEX.search(query))
+
+    @staticmethod
+    def _is_course_inquiry(query: str, mode: str) -> bool:
+        if mode != "generic":
+            return False
+        return bool(re.search(
+            r"\b(course|courses|masterclass|masterclasses|pricing|price|cost|buy|enroll|program|programs|work with dr|session|consultation)\b",
+            query,
+            re.I
+        ))
+
+    @staticmethod
+    def _build_course_inquiry_reply(user_salutation: str) -> str:
+        return (
+            f"{user_salutation}Dr. Sarah Hensley offers specialized masterclasses, guided workbooks, and deep-dive transformation programs—including dedicated tracks for anxious, avoidant, and secure attachment.\n\n"
+            "Because I am focused strictly on clinical education and relationship theory here, I recommend switching to our **Program Advisor** mode or visiting Dr. Hensley's official website at [drsarahhensley.com](https://drsarahhensley.com) to explore specific course offerings, syllabus details, and current enrollment pricing!\n\n"
+            "If you have questions about attachment dynamics, nervous system soothing, or communication frameworks, I'm here to guide you."
+        )
 
     @classmethod
     def _build_personalized_profile_section(
@@ -741,18 +760,9 @@ class OpenAIGeneratorService:
                 }
 
             # Explicit Course / Purchase Inquiry Exception in Clinical Mode
-            is_course_inquiry = bool(re.search(
-                r"\b(course|courses|masterclass|masterclasses|pricing|price|cost|buy|enroll|program|programs|work with dr|session|consultation)\b",
-                query,
-                re.I
-            ))
-            if is_course_inquiry and mode == "generic":
+            if self._is_course_inquiry(query, mode):
                 return {
-                    "answer": (
-                        f"{user_salutation}Dr. Sarah Hensley offers specialized masterclasses, guided workbooks, and deep-dive transformation programs—including dedicated tracks for anxious, avoidant, and secure attachment.\n\n"
-                        "Because I am focused strictly on clinical education and relationship theory here, I recommend switching to our **Program Advisor** mode or visiting Dr. Hensley's official website at [drsarahhensley.com](https://drsarahhensley.com) to explore specific course offerings, syllabus details, and current enrollment pricing!\n\n"
-                        "If you have questions about attachment dynamics, nervous system soothing, or communication frameworks, I'm here to guide you."
-                    ),
+                    "answer": self._build_course_inquiry_reply(user_salutation),
                     "model": "system-course-inquiry-router",
                     "citations": [],
                     "personalized": bool(user_context and user_context.get("has_history", False)),
@@ -882,7 +892,9 @@ class OpenAIGeneratorService:
                 temperature=temperature,
                 max_tokens=effective_max_tokens
             )
-            generated_text = response.choices[0].message.content
+            generated_text = (response.choices[0].message.content or "") if response.choices else ""
+            if not generated_text.strip() and self.fallback_client:
+                raise ValueError(f"Primary provider '{self.provider}' returned empty content.")
         except Exception as e:
             if self.fallback_client:
                 import logging
@@ -985,6 +997,11 @@ class OpenAIGeneratorService:
             if chit_chat:
                 yield {"token": chit_chat, "done": False}
                 yield {"token": "", "done": True, "full_answer": chit_chat, "citations": []}
+                return
+            if self._is_course_inquiry(query, mode):
+                course_reply = self._build_course_inquiry_reply(user_salutation)
+                yield {"token": course_reply, "done": False}
+                yield {"token": "", "done": True, "full_answer": course_reply, "citations": []}
                 return
             no_docs_msg = (
                 self._build_out_of_scope_reply(user_salutation, mode, reason="empty")
@@ -1142,10 +1159,34 @@ class OpenAIGeneratorService:
             final_ans = clean_trailing_truncation(final_ans)
             final_ans = re.sub(r'\bscripted\s+script\b', 'script', final_ans, flags=re.I)
             final_ans = re.sub(r'(\n\s*[-*•]\s*)$', '', final_ans.rstrip())
+            if not final_ans.strip() and self.fallback_client:
+                try:
+                    fb_resp = self.fallback_client.chat.completions.create(
+                        model=self.fallback_model,
+                        messages=messages,
+                        temperature=temperature,
+                        max_tokens=effective_max_tokens,
+                    )
+                    fb_raw = (fb_resp.choices[0].message.content or "") if fb_resp.choices else ""
+                    fb_clean = clean_trailing_truncation(strip_citation_markers(fb_raw))
+                    if fb_clean.strip():
+                        stream_model = self.fallback_model
+                        final_ans = self._apply_salutation_guardrail(
+                            fb_clean,
+                            greeting_name=greeting_name,
+                            mode=mode,
+                            is_follow_up=is_follow_up,
+                            chat_history=chat_history,
+                            query=query,
+                        )
+                        yield {"token": final_ans, "done": False}
+                except Exception:
+                    pass
+
             if not final_ans.strip():
                 final_ans = self._build_out_of_scope_reply(user_salutation, mode, reason="out_of_scope")
                 yield {"token": final_ans, "done": False}
-            else:
+            elif len(full_text) > 0:
                 # Layer 2 Deterministic Salutation Guardrail for streaming
                 final_ans = self._apply_salutation_guardrail(
                     final_ans,

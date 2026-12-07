@@ -28,7 +28,8 @@ from src.search import search_similar_chunks
 from src.rag_service import (
     execute_rag_pipeline, execute_sales_rag_pipeline,
     UserNotFoundError, RAGGenerationError,
-    CRISIS_REGEX, VAGUE_DISTRESS_REGEX, COURSE_INQUIRY_REGEX
+    CRISIS_REGEX, VAGUE_DISTRESS_REGEX, COURSE_INQUIRY_REGEX,
+    build_vague_distress_reply, build_course_inquiry_reply
 )
 from src.generator import get_generator_service
 from src.qdrant_service import get_qdrant_service
@@ -1387,6 +1388,39 @@ async def ask_api_v1_stream(
     cache = get_semantic_cache()
     conv_memory = get_conversation_memory()
 
+    def _stream_static_reply(reply_text: str):
+        def _gen():
+            words = reply_text.split(" ")
+            for i, w in enumerate(words):
+                prefix = "" if i == 0 else " "
+                yield f"event: token\ndata: {json.dumps({'token': prefix + w})}\n\n"
+            done_payload = {
+                "success": True,
+                "mode": req_mode,
+                "user_id": uid,
+                "question": clean_query,
+                "answer": reply_text,
+                "sources": [],
+                "conversation_id": sid or request.conversation_id,
+                "session_id": sid or request.session_id
+            }
+            if uid and uid.lower() != "guest" and sid:
+                conv_memory.record_turn(
+                    user_id=uid,
+                    conversation_id=sid,
+                    user_query=clean_query,
+                    assistant_answer=reply_text,
+                    retrieved_chunks=[],
+                    mode=req_mode
+                )
+            yield f"event: done\ndata: {json.dumps(done_payload)}\n\n"
+
+        return StreamingResponse(
+            _gen(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"}
+        )
+
     # 0. Immediate Crisis Safety Guardrail Check (<1ms)
     if CRISIS_REGEX.search(clean_query):
         crisis_text = (
@@ -1398,37 +1432,22 @@ async def ask_api_v1_stream(
             "While I am an AI assistant focused on relationship psychology and attachment theory, your immediate physical and emotional safety comes first. Please reach out to these trained professionals right away."
         )
         logger.warning(f"[Streaming RAG] Crisis safety guardrail triggered for user '{uid}' on query: '{clean_query}'")
+        return _stream_static_reply(crisis_text)
 
-        def crisis_stream():
-            words = crisis_text.split(" ")
-            for i, w in enumerate(words):
-                prefix = "" if i == 0 else " "
-                yield f"event: token\ndata: {json.dumps({'token': prefix + w})}\n\n"
-            done_payload = {
-                "success": True,
-                "user_id": uid,
-                "question": clean_query,
-                "answer": crisis_text,
-                "sources": [],
-                "conversation_id": sid or request.conversation_id,
-                "session_id": sid or request.session_id
-            }
-            if uid and uid.lower() != "guest" and sid:
-                conv_memory.record_turn(
-                    user_id=uid,
-                    conversation_id=sid,
-                    user_query=clean_query,
-                    assistant_answer=crisis_text,
-                    retrieved_chunks=[],
-                    mode=req_mode
-                )
-            yield f"event: done\ndata: {json.dumps(done_payload)}\n\n"
+    async def _resolve_fast_profile():
+        if request.user_profile and isinstance(request.user_profile, dict):
+            return request.user_profile
+        try:
+            return await run_in_threadpool(user_db.get_user_profile, uid)
+        except Exception:
+            return None
 
-        return StreamingResponse(
-            crisis_stream(),
-            media_type="text/event-stream",
-            headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"}
-        )
+    # 0.5 / 0.7 Fast-path routers matching execute_rag_pipeline (distress & clinical course inquiries)
+    if req_mode != "platform" and VAGUE_DISTRESS_REGEX.match(clean_query):
+        return _stream_static_reply(build_vague_distress_reply(await _resolve_fast_profile()))
+
+    if req_mode == "generic" and COURSE_INQUIRY_REGEX.search(clean_query):
+        return _stream_static_reply(build_course_inquiry_reply(await _resolve_fast_profile()))
 
     # 1. Resolve Multi-Turn Follow-Ups and Entity Stitching (<0.1ms)
     resolved_query, can_reuse_chunks, cached_chunks = conv_memory.resolve_follow_up(
@@ -1502,8 +1521,8 @@ async def ask_api_v1_stream(
         user_profile = dict(user_profile)
         user_profile["current_page"] = clean_current_page
 
-    # Check Semantic Cache for instant response (strictly bypassed on greetings & follow-ups)
-    is_greeting = bool(re.match(r"^\s*(hi|hello|hey|greetings|howdy|good\s+(morning|afternoon|evening))\b", clean_query, re.I))
+    # Check Semantic Cache for instant response (strictly bypassed on pure greetings & follow-ups)
+    is_greeting = bool(re.match(r"^\s*(?:hi+|hello+|hey+|greetings|howdy|good\s+(?:morning|afternoon|evening|day))[!.,\s]*$", clean_query, re.I))
     cached_result = None
     if query_vector and not is_greeting:
         cached_result = cache.lookup(query_vector, user_id=uid, mode=req_mode)
