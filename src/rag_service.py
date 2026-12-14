@@ -447,17 +447,31 @@ def execute_rag_pipeline(
     # 3. Semantic Query Cache Lookup (bypassed on follow-ups and tool-specific disambiguation queries)
     cache = get_semantic_cache()
     is_tool_disambiguation = bool(re.search(r"\bfor\s+[A-Za-z0-9]", clean_query, re.I))
+    cache_lookup_ms = 0.0
     if generate_answer and not is_follow_up:
-        cached_result = cache.lookup(query_vector, user_id=user_id, mode=mode)
+        cache_t0 = time.time()
+        cached_result = cache.lookup(query_vector, user_id=user_id, mode=mode, query_text=query)
+        cache_lookup_ms = round((time.time() - cache_t0) * 1000, 2)
         # Never serve an ambiguous multi-tool cached response to a query that specifically chose a tool
         if cached_result and is_tool_disambiguation and cached_result.get("disambiguation_options"):
             logger.info(f"[RAG] Bypassing semantic cache: query '{clean_query}' explicitly specifies a tool.")
             cached_result = None
 
         if cached_result:
+            import psutil
             cache_duration_ms = (time.time() - start_time) * 1000
             cached_result["duration_ms"] = round(cache_duration_ms, 2)
             cached_result["question"] = clean_query  # reflect current user query phrasing
+            cached_result["stage_timings"] = {
+                "cache_lookup_ms": cache_lookup_ms,
+                "retrieval_ms": 0.0,
+                "llm_ms": 0.0,
+                "total_ms": round(cache_duration_ms, 2),
+            }
+            cached_result["system_metrics"] = {
+                "cpu_percent": psutil.cpu_percent(interval=None),
+                "ram_mb": round(psutil.Process().memory_info().rss / 1048576, 1),
+            }
             logger.info(
                 f"[RAG] Semantic Cache HIT for user '{user_id}' [mode: {mode}] in {cache_duration_ms:.2f}ms (similarity: {cached_result.get('cache_similarity')})"
             )
@@ -571,6 +585,7 @@ def execute_rag_pipeline(
         except Exception:
             answer_html = ai_answer
 
+    import psutil
     response_payload = {
         "success": True,
         "mode": mode,
@@ -587,6 +602,18 @@ def execute_rag_pipeline(
         "citations": citations,
         "ai_model": ai_model,
         "usage": usage,
+        "cached": False,
+        "cache_similarity": None,
+        "stage_timings": {
+            "cache_lookup_ms": cache_lookup_ms,
+            "retrieval_ms": round(retrieval_duration_ms, 2),
+            "llm_ms": round(gen_duration_ms, 2) if 'gen_duration_ms' in locals() else 0.0,
+            "total_ms": round(total_duration_ms, 2),
+        },
+        "system_metrics": {
+            "cpu_percent": psutil.cpu_percent(interval=None),
+            "ram_mb": round(psutil.Process().memory_info().rss / 1048576, 1),
+        },
         "personalized": personalized,
         "duration_ms": round(total_duration_ms, 2)
     }
@@ -604,7 +631,7 @@ def execute_rag_pipeline(
 
     # 8. Store in Semantic Cache if valid answer was generated
     if generate_answer and ai_answer and not ai_answer.startswith("Error"):
-        cache.store(query_vector=query_vector, user_id=user_id, response=response_payload, mode=mode)
+        cache.store(query_vector=query_vector, user_id=user_id, response=response_payload, mode=mode, query_text=query)
 
     return response_payload
 

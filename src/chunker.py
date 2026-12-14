@@ -16,7 +16,7 @@ def split_into_sentences(text: str) -> List[str]:
 
 def chunk_text(
     text: str,
-    chunk_size: int = 150,
+    chunk_size: int = 105,
     chunk_overlap: int = 25
 ) -> List[str]:
     """
@@ -146,7 +146,7 @@ def chunk_document_pages(
         List of chunk dicts ready for payload insertion into Qdrant.
     """
     if chunk_size is None:
-        chunk_size = int(os.getenv("CHUNK_SIZE", 150))
+        chunk_size = int(os.getenv("CHUNK_SIZE", 105))
     if chunk_overlap is None:
         chunk_overlap = int(os.getenv("CHUNK_OVERLAP", 25))
     if not document_id:

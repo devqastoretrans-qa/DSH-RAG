@@ -133,10 +133,22 @@ def ingest_pdf_document(
         file_size_bytes=len(content)
     )
 
-    # If re-processing Drive document, clear previous vectors for this Drive file
+    # Resolve target Qdrant collection early so Drive updates clear vectors in the right collection
+    resolved_target = resolve_target_collection(
+        folder_name=folder_name,
+        folder_id=folder_id,
+        category=category,
+        filename=filename
+    )
+    target_col_name = collection_name or resolved_target["collection_name"]
+    target_col_key = collection_key or resolved_target["collection_key"]
+    target_disp = folder_display or resolved_target["folder_display"]
+    eff_category = category or resolved_target["category"]
+
+    # If re-processing Drive document, clear previous vectors for this Drive file in its target collection
     if drive_file_id:
         qdrant = get_qdrant_service()
-        qdrant.delete_drive_file_vectors(drive_file_id)
+        qdrant.delete_drive_file_vectors(drive_file_id, collection_name=target_col_name)
 
     # Retry loop for pipeline execution
     retry_attempt = 0
@@ -217,17 +229,7 @@ def ingest_pdf_document(
                 drive_file_id=drive_file_id
             )
 
-            # Resolve target Qdrant collection to ensure proper separation between clinical knowledge and sales
-            resolved_target = resolve_target_collection(
-                folder_name=folder_name,
-                folder_id=folder_id,
-                category=category,
-                filename=filename
-            )
-            target_col_name = collection_name or resolved_target["collection_name"]
-            target_col_key = collection_key or resolved_target["collection_key"]
-            target_disp = folder_display or resolved_target["folder_display"]
-            eff_category = category or resolved_target["category"]
+            # Target collection and metadata already resolved earlier before vector deletion
 
             embedder = get_embedding_service()
             chunks = chunk_document_pages(

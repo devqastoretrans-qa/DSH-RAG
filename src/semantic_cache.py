@@ -1,8 +1,21 @@
 import os
+import re
 import time
 import threading
 from typing import Dict, Any, List, Optional
 import numpy as np
+
+_NEGATION_RE = re.compile(
+    r"\b(not|no|never|none|nothing|neither|nowhere|hardly|scarcely|barely|without|avoid|stop|"
+    r"don't|doesn't|didn't|won't|wouldn't|shouldn't|couldn't|can't|cannot|isn't|aren't|wasn't|weren't)\b",
+    re.I,
+)
+
+
+def _negation_parity(text: Optional[str]) -> Optional[int]:
+    if not text:
+        return None
+    return len(_NEGATION_RE.findall(text)) % 2
 
 
 class SemanticQueryCache:
@@ -14,10 +27,12 @@ class SemanticQueryCache:
     returns the cached RAG response in <15ms with 0 token/vector search costs.
     """
 
-    def __init__(self, max_size: int = 500, similarity_threshold: Optional[float] = None):
+    def __init__(self, max_size: int = 500, similarity_threshold: Optional[float] = None, ttl_seconds: Optional[int] = None):
         self.max_size = max_size
-        env_threshold = float(os.getenv("SEMANTIC_CACHE_THRESHOLD", "0.92"))
+        env_threshold = float(os.getenv("SEMANTIC_CACHE_THRESHOLD", "0.95"))
         self.similarity_threshold = similarity_threshold if similarity_threshold is not None else env_threshold
+        env_ttl = int(os.getenv("SEMANTIC_CACHE_TTL_SECONDS", "86400"))
+        self.ttl_seconds = ttl_seconds if ttl_seconds is not None else env_ttl
         self._lock = threading.RLock()
         # Storage: list of dicts { user_id, vector, response, timestamp }
         self._cache: List[Dict[str, Any]] = []
@@ -36,14 +51,21 @@ class SemanticQueryCache:
         query_vector: List[float],
         user_id: str,
         threshold: Optional[float] = None,
-        mode: str = "generic"
+        mode: str = "generic",
+        query_text: Optional[str] = None
     ) -> Optional[Dict[str, Any]]:
         """
-        Looks up cached answers for the user_id and mode with cosine similarity >= threshold.
+        Looks up cached answers for the user_id and mode with cosine similarity >= threshold
+        and matching negation polarity.
         Falls back to global non-personalized cache (__global__) if user-specific match is not found.
         """
         thresh = threshold or self.similarity_threshold
+        q_parity = _negation_parity(query_text)
+        now = time.time()
         with self._lock:
+            if self.ttl_seconds and self.ttl_seconds > 0:
+                self._cache = [e for e in self._cache if (now - float(e.get("timestamp", 0))) <= self.ttl_seconds]
+
             best_match = None
             best_score = -1.0
             global_match = None
@@ -52,6 +74,10 @@ class SemanticQueryCache:
             for entry in self._cache:
                 entry_mode = entry.get("mode", "generic")
                 if entry_mode != mode:
+                    continue
+
+                entry_parity = entry.get("negation_parity")
+                if q_parity is not None and entry_parity is not None and entry_parity != q_parity:
                     continue
 
                 entry_uid = entry.get("user_id", "")
@@ -95,7 +121,8 @@ class SemanticQueryCache:
         query_vector: List[float],
         user_id: str,
         response: Dict[str, Any],
-        mode: str = "generic"
+        mode: str = "generic",
+        query_text: Optional[str] = None
     ) -> None:
         """
         Stores an answer in the semantic cache partitioned by user_id and mode.
@@ -112,10 +139,12 @@ class SemanticQueryCache:
                 self._cache.pop(0)
 
             now = time.time()
+            q_parity = _negation_parity(query_text)
             self._cache.append({
                 "user_id": user_id,
                 "mode": mode,
                 "vector": query_vector,
+                "negation_parity": q_parity,
                 "response": response,
                 "timestamp": now
             })
@@ -137,6 +166,7 @@ class SemanticQueryCache:
                         "user_id": "__global__",
                         "mode": mode,
                         "vector": query_vector,
+                        "negation_parity": q_parity,
                         "response": response,
                         "timestamp": now
                     })

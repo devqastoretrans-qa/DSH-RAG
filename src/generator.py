@@ -1,5 +1,6 @@
 import os
 import re
+import time
 from typing import List, Dict, Any, Optional
 from dotenv import load_dotenv
 
@@ -886,12 +887,25 @@ class OpenAIGeneratorService:
 
         used_model = self.model
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=effective_max_tokens
-            )
+            response = None
+            last_err = None
+            for attempt, delay in enumerate((0.5, 1.5, 0.0)):
+                try:
+                    response = self.client.chat.completions.create(
+                        model=self.model,
+                        messages=messages,
+                        temperature=temperature,
+                        max_tokens=effective_max_tokens
+                    )
+                    break
+                except Exception as retry_err:
+                    last_err = retry_err
+                    err_low = str(retry_err).lower()
+                    is_transient = any(k in err_low for k in ("429", "rate_limit", "rate limit", "503", "overloaded", "timeout"))
+                    if attempt < 2 and is_transient:
+                        time.sleep(delay)
+                        continue
+                    raise
             generated_text = (response.choices[0].message.content or "") if response.choices else ""
             if not generated_text.strip() and self.fallback_client:
                 raise ValueError(f"Primary provider '{self.provider}' returned empty content.")

@@ -46,7 +46,7 @@ CATALOG_PRODUCTS: List[Dict[str, Any]] = [
         "id": "prod_coaching_solace",
         "name": "Private 1-on-1 SOLACE™ Consultation Session",
         "category": "coaching",
-        "price": "$250",
+        "price": "$350",
         "description": "Dedicated 55-minute intensive clinical consultation with Dr. Sarah Hensley for personalized conflict diagnosis and repair roadmap.",
         "target_problems": ["solace session", "coaching", "private consultation", "crisis", "relationship crossroads", "deep trauma"],
         "checkout_url": "https://doctorsarahhensley.com/checkout/private-consultation"
@@ -55,7 +55,7 @@ CATALOG_PRODUCTS: List[Dict[str, Any]] = [
         "id": "prod_book_science",
         "name": "The Science of Attachment: Guide & Workbook",
         "category": "book",
-        "price": "$29",
+        "price": "$27",
         "description": "Comprehensive self-guided workbook with clinically validated exercises, attachment style self-assessments, and journaling templates.",
         "target_problems": ["book", "reading", "workbook", "self-study", "exercises", "journaling"],
         "checkout_url": "https://doctorsarahhensley.com/checkout/attachment-workbook"

@@ -201,7 +201,7 @@ def search_similar_chunks(
        - Mode 'generic': searches across clinical subfolder collections
          (journals, other, tools, reflections) with optional folder routing.
     4. Merging Candidates + BM25 Sparse Keyword Scoring.
-    5. Lane-Aware Rank Fusion (50% Dense + 50% BM25 for sales; 70% Dense + 30% BM25 for generic) via RRF.
+    5. Lane-Aware Rank Fusion (50% Dense + 50% BM25 for sales/platform; 60% Dense + 40% BM25 for clinical/agents) via RRF.
     6. Cross-Encoder Joint Re-Ranking (ms-marco-MiniLM-L-6-v2) on merged candidates.
     7. Dynamic Top-K Thresholding (prunes weak/noisy outliers).
     """
@@ -248,12 +248,10 @@ def search_similar_chunks(
                 if cfg:
                     target_keys.append(f.lower())
         else:
-            # Check intent routing
-            routed = route_clinical_intent(clean_query)
-            if routed:
-                target_keys = routed
-            else:
-                target_keys = list(CLINICAL_COLLECTIONS.keys())
+            # Soft intent routing: search all clinical collections so sibling tools/FAQs are never hard-excluded,
+            # while boosting matched intent collections during RRF fusion.
+            routed_intent_keys = set(route_clinical_intent(clean_query) or [])
+            target_keys = list(CLINICAL_COLLECTIONS.keys())
 
         if not target_keys:
             target_keys = list(CLINICAL_COLLECTIONS.keys())
@@ -404,11 +402,15 @@ def search_similar_chunks(
     range_b = max_b - min_b if max_b > min_b else 1.0
 
     RRF_K = 60
+    intent_boost_keys = locals().get("routed_intent_keys", set())
     for i, c in enumerate(candidates):
         rank_v = v_ranks[i]
         rank_b = b_ranks[i]
-        # RRF score (scale-invariant rank combination)
-        c["rrf_score"] = round((w_dense / (RRF_K + rank_v)) + (w_sparse / (RRF_K + rank_b)), 6)
+        # RRF score (scale-invariant rank combination) with soft intent boost when clinical sub-intent matches
+        base_rrf = (w_dense / (RRF_K + rank_v)) + (w_sparse / (RRF_K + rank_b))
+        if intent_boost_keys and c.get("collection_key") in intent_boost_keys:
+            base_rrf *= 1.12
+        c["rrf_score"] = round(base_rrf, 6)
 
         # Normalized hybrid score (scaled 0..1 for thresholding and downstream compatibility)
         norm_v = (c["vector_score"] - min_v) / range_v

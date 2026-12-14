@@ -1525,7 +1525,7 @@ async def ask_api_v1_stream(
     is_greeting = bool(re.match(r"^\s*(?:hi+|hello+|hey+|greetings|howdy|good\s+(?:morning|afternoon|evening|day))[!.,\s]*$", clean_query, re.I))
     cached_result = None
     if query_vector and not is_greeting:
-        cached_result = cache.lookup(query_vector, user_id=uid, mode=req_mode)
+        cached_result = cache.lookup(query_vector, user_id=uid, mode=req_mode, query_text=clean_query)
 
     if request.chat_history is not None:
         chat_history = request.chat_history
@@ -1644,7 +1644,7 @@ async def ask_api_v1_stream(
 
                 # Store into semantic cache for subsequent calls (never cache greetings or errors)
                 if query_vector and full_answer and not full_answer.startswith("Error") and not is_greeting:
-                    cache.store(query_vector=query_vector, user_id=uid, response=done_payload, mode=req_mode)
+                    cache.store(query_vector=query_vector, user_id=uid, response=done_payload, mode=req_mode, query_text=clean_query)
 
                 yield f"event: done\ndata: {json.dumps(done_payload)}\n\n"
 
@@ -1752,7 +1752,7 @@ async def chat_endpoint(
         if request.user_profile:
             logger.info(f"[T10 Security] Discarding client-submitted user_profile for user '{uid}'. Loading strictly from MySQL.")
         safe_user_profile = None  # Triggers server-side MySQL query
-        safe_chat_history = request.chat_history if request.chat_history else None
+        safe_chat_history = None  # T10: Ignore client-supplied history; rely on server-side conversation_memory
     else:
         safe_user_profile = request.user_profile
         safe_chat_history = request.chat_history
@@ -1783,6 +1783,11 @@ async def chat_endpoint(
                 "recommended_products": rag_res.get("recommended_products", []),
                 "disambiguation_options": rag_res.get("disambiguation_options", []),
                 "ai_model": rag_res.get("ai_model"),
+                "usage": rag_res.get("usage"),
+                "cached": rag_res.get("cached", False),
+                "cache_similarity": rag_res.get("cache_similarity"),
+                "stage_timings": rag_res.get("stage_timings"),
+                "system_metrics": rag_res.get("system_metrics"),
                 "duration_ms": rag_res.get("duration_ms")
             },
             headers={"X-Session-ID": sid}
@@ -1813,6 +1818,11 @@ async def chat_endpoint(
                 "recommended_products": rag_res.get("recommended_products", []),
                 "disambiguation_options": rag_res.get("disambiguation_options", []),
                 "ai_model": rag_res.get("ai_model"),
+                "usage": rag_res.get("usage"),
+                "cached": rag_res.get("cached", False),
+                "cache_similarity": rag_res.get("cache_similarity"),
+                "stage_timings": rag_res.get("stage_timings"),
+                "system_metrics": rag_res.get("system_metrics"),
                 "duration_ms": rag_res.get("duration_ms")
             },
             headers={"X-Session-ID": sid}
@@ -1852,7 +1862,7 @@ async def chat_stream_endpoint(
         if request.user_profile:
             logger.info(f"[T10 Security] Discarding client-submitted user_profile for user '{uid}'. Loading strictly from MySQL.")
         safe_user_profile = None
-        safe_chat_history = request.chat_history if request.chat_history else None
+        safe_chat_history = None  # T10: Ignore client-supplied history; rely on server-side conversation_memory
     else:
         safe_user_profile = request.user_profile
         safe_chat_history = request.chat_history
