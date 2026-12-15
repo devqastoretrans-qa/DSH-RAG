@@ -296,6 +296,11 @@ class DriveMonitor:
                 for fid in stale_ids:
                     qdrant.delete_drive_file_vectors(fid, collection_name=col_name)
                     deleted_count += 1
+                    try:
+                        from src.semantic_cache_v2 import get_semantic_cache_v2
+                        get_semantic_cache_v2().invalidate_by_drive_file_id(fid)
+                    except Exception:
+                        pass
                     log_application("INFO", f"DriveMonitor: Purged deleted Drive file '{fid}' from '{col_name}'.")
             except Exception as e:
                 log_application("WARNING", f"DriveMonitor: Deletion sync skipped for '{col_name}': {e}")

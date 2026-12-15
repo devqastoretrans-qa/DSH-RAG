@@ -390,6 +390,12 @@ def ingest_pdf_document(
             try:
                 from src.semantic_cache import get_semantic_cache
                 get_semantic_cache().clear()
+                from src.semantic_cache_v2 import get_semantic_cache_v2
+                v2 = get_semantic_cache_v2()
+                if drive_file_id:
+                    v2.invalidate_by_drive_file_id(drive_file_id)
+                if document_id:
+                    v2.invalidate_by_doc_id(document_id)
                 log_application("INFO", f"Cleared semantic cache following ready ingestion of '{filename}'.")
             except Exception:
                 pass
