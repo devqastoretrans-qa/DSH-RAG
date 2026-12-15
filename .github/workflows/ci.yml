@@ -59,7 +59,7 @@ jobs:
 
       - name: Run Automated Regression Test Suite
         run: |
-          python -m pytest tests/test_admin_auth.py tests/test_drive_ingestion_routing.py tests/test_guest_session_isolation.py
+          python -m pytest tests/test_admin_auth.py tests/test_drive_ingestion_routing.py tests/test_guest_session_isolation.py tests/test_semantic_cache_v2.py
 
   # =========================================================================
   # STAGE 2: Continuous Deployment (Zero-Downtime AWS EC2 Rollout)
