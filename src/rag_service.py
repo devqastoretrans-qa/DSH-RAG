@@ -8,6 +8,13 @@ from src.generator import get_generator_service
 from src.user_db import get_user_db
 from src.embeddings import get_embedding_service
 from src.semantic_cache import get_semantic_cache
+from src.semantic_cache_v2 import (
+    get_semantic_cache_v2,
+    is_cache_v2_enabled,
+    normalize_query as v2_normalize_query,
+    query_hash as v2_query_hash,
+    render_greeting as v2_render_greeting,
+)
 
 logger = logging.getLogger("rag_service")
 
@@ -445,12 +452,29 @@ def execute_rag_pipeline(
         )
 
     # 3. Semantic Query Cache Lookup (bypassed on follow-ups and tool-specific disambiguation queries)
-    cache = get_semantic_cache()
+    use_v2 = is_cache_v2_enabled()
+    cache = get_semantic_cache_v2() if use_v2 else get_semantic_cache()
     is_tool_disambiguation = bool(re.search(r"\bfor\s+[A-Za-z0-9]", clean_query, re.I))
     cache_lookup_ms = 0.0
+    first_name = (user_profile or {}).get("first_name") or (user_profile or {}).get("name")
+    user_tier = "paid" if (user_profile or {}).get("owned_products") else "standard"
+    sf_key = None
+    sf_is_leader = False
+
     if generate_answer and not is_follow_up:
         cache_t0 = time.time()
-        cached_result = cache.lookup(query_vector, user_id=user_id, mode=mode, query_text=query)
+        if use_v2:
+            cached_result, _, cache_meta = cache.lookup(
+                query_text=clean_query,
+                user_id=user_id,
+                lane=mode,
+                first_name=first_name,
+                tier=user_tier,
+                embed_fn=lambda _: query_vector,
+            )
+        else:
+            cached_result = cache.lookup(query_vector, user_id=user_id, mode=mode, query_text=query)
+            cache_meta = {"cache_status": "semantic_hit" if cached_result else "miss"}
         cache_lookup_ms = round((time.time() - cache_t0) * 1000, 2)
         # Never serve an ambiguous multi-tool cached response to a query that specifically chose a tool
         if cached_result and is_tool_disambiguation and cached_result.get("disambiguation_options"):
@@ -473,7 +497,9 @@ def execute_rag_pipeline(
                 "ram_mb": round(psutil.Process().memory_info().rss / 1048576, 1),
             }
             logger.info(
-                f"[RAG] Semantic Cache HIT for user '{user_id}' [mode: {mode}] in {cache_duration_ms:.2f}ms (similarity: {cached_result.get('cache_similarity')})"
+                f"[RAG] Semantic Cache HIT ({cache_meta.get('cache_status')}) for user '{user_id}' [lane={mode}] "
+                f"in {cache_duration_ms:.2f}ms (sim={cached_result.get('cache_similarity')}, "
+                f"entry={cached_result.get('cache_entry_id')}, tokens_saved={cached_result.get('tokens_saved', 0)})"
             )
             cached_ans = cached_result.get("answer", "")
             if cached_ans and not cached_ans.startswith("Error"):
@@ -486,6 +512,47 @@ def execute_rag_pipeline(
                     mode=mode
                 )
             return cached_result
+
+        if use_v2:
+            sf_key = f"{mode}:{user_tier}:{v2_query_hash(v2_normalize_query(clean_query))}"
+            sf_is_leader, sf_ev = cache._singleflight.acquire(sf_key)
+            if sf_is_leader:
+                # Re-check cache after acquiring leader lock to close race when a prior leader just stored & released
+                recheck_hit, _, _ = cache.lookup(
+                    query_text=clean_query,
+                    user_id=user_id,
+                    lane=mode,
+                    first_name=first_name,
+                    tier=user_tier,
+                    embed_fn=None,
+                )
+                if recheck_hit:
+                    cache._singleflight.complete(sf_key, result=recheck_hit)
+                    return recheck_hit
+            elif sf_ev is not None:
+                sf_res, _ = cache._singleflight.wait_result(sf_key, sf_ev)
+                if isinstance(sf_res, dict) and sf_res.get("answer"):
+                    import psutil
+                    cloned = dict(sf_res)
+                    cloned["user_id"] = user_id
+                    cloned["conversation_id"] = conversation_id
+                    cloned["question"] = clean_query
+                    cloned["cached"] = True
+                    cloned["cache_status"] = "singleflight_hit"
+                    cloned["answer"] = v2_render_greeting(cloned["answer"], first_name)
+                    cloned["stage_timings"] = {
+                        "cache_lookup_ms": cache_lookup_ms,
+                        "retrieval_ms": 0.0,
+                        "llm_ms": 0.0,
+                        "total_ms": round((time.time() - start_time) * 1000, 2),
+                    }
+                    cloned["system_metrics"] = {
+                        "cpu_percent": psutil.cpu_percent(interval=None),
+                        "ram_mb": round(psutil.Process().memory_info().rss / 1048576, 1),
+                    }
+                    return cloned
+    elif use_v2 and is_follow_up:
+        cache.record_bypass("follow_up")
 
     # 4. Context Retrieval (Parent Chunk Reuse or Qdrant Search)
     retrieval_start = time.time()
@@ -631,7 +698,26 @@ def execute_rag_pipeline(
 
     # 8. Store in Semantic Cache if valid answer was generated
     if generate_answer and ai_answer and not ai_answer.startswith("Error"):
-        cache.store(query_vector=query_vector, user_id=user_id, response=response_payload, mode=mode, query_text=query)
+        if use_v2:
+            if not is_follow_up and (retrieved_chunks or mode == "sales"):
+                cache.store(
+                    query_text=clean_query,
+                    query_vector=query_vector,
+                    user_id=user_id,
+                    response=response_payload,
+                    lane=mode,
+                    tier=user_tier,
+                    user_profile=user_profile,
+                )
+            elif is_follow_up:
+                cache.record_bypass("follow_up")
+            else:
+                cache.record_bypass("empty_retrieval")
+        else:
+            cache.store(query_vector=query_vector, user_id=user_id, response=response_payload, mode=mode, query_text=query)
+
+    if use_v2 and sf_key and sf_is_leader:
+        cache._singleflight.complete(sf_key, result=response_payload)
 
     return response_payload
 

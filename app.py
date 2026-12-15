@@ -500,16 +500,35 @@ async def clear_system_caches():
     Requires authentication via verify_api_key (Bearer token or X-API-Key).
     """
     from src.semantic_cache import get_semantic_cache
+    from src.semantic_cache_v2 import get_semantic_cache_v2
     sem_cache = get_semantic_cache()
+    sem_cache_v2 = get_semantic_cache_v2()
     user_db = get_user_db()
     
     sem_cache.clear()
+    sem_cache_v2.clear()
     user_db.clear_cache()
     
     return JSONResponse(content={
         "success": True,
-        "message": "Flushed both Semantic Query Cache and User Profile Cache successfully."
+        "message": "Flushed Semantic Query Cache (V1 & V2) and User Profile Cache successfully."
     })
+
+
+@app.get("/api/v1/cache/stats", dependencies=[Depends(verify_api_key)], tags=["Cache Admin"])
+async def get_cache_v2_stats():
+    """Returns authenticated Semantic Cache V2 observability stats and hit-rate alerts."""
+    from src.semantic_cache_v2 import get_semantic_cache_v2
+    return JSONResponse(content={"success": True, "stats": get_semantic_cache_v2().get_stats()})
+
+
+@app.post("/api/v1/cache/purge", dependencies=[Depends(verify_api_key)], tags=["Cache Admin"])
+async def purge_cache_v2(lane: Optional[str] = None):
+    """Purges Semantic Cache V2 globally or for a specific lane (authenticated)."""
+    from src.semantic_cache_v2 import get_semantic_cache_v2
+    v2 = get_semantic_cache_v2()
+    purged = v2.invalidate_lane(lane) if lane else v2.clear()
+    return JSONResponse(content={"success": True, "lane": lane or "all", "purged_entries": purged})
 
 
 @app.get("/documents", dependencies=[Depends(verify_api_key)])
@@ -1457,7 +1476,12 @@ async def ask_api_v1_stream(
     )
     is_follow_up = (resolved_query != clean_query) or can_reuse_chunks
 
-    # 2. Concurrent Execution: Fetch User Profile + Vector Search & Chunks simultaneously
+    # 2. Check Semantic Cache V2 FIRST (before Qdrant/BM25/rerank) when enabled
+    from src.semantic_cache_v2 import get_semantic_cache_v2, is_cache_v2_enabled
+    from src.embeddings import get_embedding_service
+    use_v2 = is_cache_v2_enabled()
+    cache_v2 = get_semantic_cache_v2() if use_v2 else None
+
     user_profile = None
     if request.user_profile and isinstance(request.user_profile, dict):
         raw_p = request.user_profile
@@ -1481,25 +1505,8 @@ async def ask_api_v1_stream(
             "backend": "Stateless Request Payload"
         }
 
-    if can_reuse_chunks and cached_chunks:
-        if user_profile is None:
-            user_profile = user_db.get_user_profile(uid)
-        retrieved_chunks = cached_chunks
-        query_vector = None
-    else:
-        if user_profile is not None:
-            search_output = await run_in_threadpool(search_similar_chunks, query=resolved_query, top_k=5, mode=req_mode)
-        else:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-                future_profile = executor.submit(user_db.get_user_profile, uid)
-                future_search = executor.submit(search_similar_chunks, query=resolved_query, top_k=5, mode=req_mode)
-                user_profile = future_profile.result()
-                search_output = future_search.result()
-
-        query_vector = search_output.get("query_vector")
-        retrieved_chunks = search_output.get("results", [])
-        disambiguation_options = search_output.get("disambiguation_options", [])
-
+    if user_profile is None:
+        user_profile = await run_in_threadpool(user_db.get_user_profile, uid)
     if not user_profile:
         fallback_name = uid.split("@")[0].replace(".", " ").replace("_", " ").title() if "@" in uid else uid.capitalize()
         user_profile = {
@@ -1516,15 +1523,46 @@ async def ask_api_v1_stream(
             "backend": "Graceful Fallback"
         }
 
+    is_greeting = bool(re.match(r"^\s*(?:hi+|hello+|hey+|greetings|howdy|good\s+(?:morning|afternoon|evening|day))[!.,\s]*$", clean_query, re.I))
+    is_follow_up_stream = (resolved_query != clean_query) or can_reuse_chunks
+    first_name = user_profile.get("first_name") or user_profile.get("name")
+    user_tier = "paid" if user_profile.get("owned_products") else "standard"
+    q_vec_v2 = None
+
+    if use_v2 and not is_greeting and not is_follow_up_stream:
+        hit_v2, q_vec_v2, _ = cache_v2.lookup(
+            query_text=clean_query,
+            user_id=uid,
+            lane=req_mode,
+            first_name=first_name,
+            tier=user_tier,
+            embed_fn=get_embedding_service().embed_query,
+        )
+        if hit_v2:
+            return _stream_static_reply(hit_v2["answer"])
+
+    if can_reuse_chunks and cached_chunks:
+        retrieved_chunks = cached_chunks
+        query_vector = None
+    else:
+        search_output = await run_in_threadpool(
+            search_similar_chunks,
+            query=resolved_query,
+            top_k=5,
+            mode=req_mode,
+            query_vector=q_vec_v2,
+        )
+        query_vector = search_output.get("query_vector") or q_vec_v2
+        retrieved_chunks = search_output.get("results", [])
+        disambiguation_options = search_output.get("disambiguation_options", [])
+
     clean_current_page = (getattr(request, "current_page", None) or "").strip() or None
     if clean_current_page and isinstance(user_profile, dict):
         user_profile = dict(user_profile)
         user_profile["current_page"] = clean_current_page
 
-    # Check Semantic Cache for instant response (strictly bypassed on pure greetings & follow-ups)
-    is_greeting = bool(re.match(r"^\s*(?:hi+|hello+|hey+|greetings|howdy|good\s+(?:morning|afternoon|evening|day))[!.,\s]*$", clean_query, re.I))
     cached_result = None
-    if query_vector and not is_greeting:
+    if not use_v2 and query_vector and not is_greeting:
         cached_result = cache.lookup(query_vector, user_id=uid, mode=req_mode, query_text=clean_query)
 
     if request.chat_history is not None:
@@ -1644,7 +1682,21 @@ async def ask_api_v1_stream(
 
                 # Store into semantic cache for subsequent calls (never cache greetings or errors)
                 if query_vector and full_answer and not full_answer.startswith("Error") and not is_greeting:
-                    cache.store(query_vector=query_vector, user_id=uid, response=done_payload, mode=req_mode, query_text=clean_query)
+                    if use_v2 and not is_follow_up_stream:
+                        v2_payload = dict(done_payload)
+                        v2_payload["personalized"] = bool(user_profile and user_profile.get("has_history"))
+                        v2_payload["raw_chunks"] = retrieved_chunks
+                        cache_v2.store(
+                            query_text=clean_query,
+                            query_vector=query_vector,
+                            user_id=uid,
+                            response=v2_payload,
+                            lane=req_mode,
+                            tier=user_tier,
+                            user_profile=user_profile,
+                        )
+                    elif not use_v2:
+                        cache.store(query_vector=query_vector, user_id=uid, response=done_payload, mode=req_mode, query_text=clean_query)
 
                 yield f"event: done\ndata: {json.dumps(done_payload)}\n\n"
 
