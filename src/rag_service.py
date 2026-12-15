@@ -516,7 +516,20 @@ def execute_rag_pipeline(
         if use_v2:
             sf_key = f"{mode}:{user_tier}:{v2_query_hash(v2_normalize_query(clean_query))}"
             sf_is_leader, sf_ev = cache._singleflight.acquire(sf_key)
-            if not sf_is_leader and sf_ev is not None:
+            if sf_is_leader:
+                # Re-check cache after acquiring leader lock to close race when a prior leader just stored & released
+                recheck_hit, _, _ = cache.lookup(
+                    query_text=clean_query,
+                    user_id=user_id,
+                    lane=mode,
+                    first_name=first_name,
+                    tier=user_tier,
+                    embed_fn=None,
+                )
+                if recheck_hit:
+                    cache._singleflight.complete(sf_key, result=recheck_hit)
+                    return recheck_hit
+            elif sf_ev is not None:
                 sf_res, _ = cache._singleflight.wait_result(sf_key, sf_ev)
                 if isinstance(sf_res, dict) and sf_res.get("answer"):
                     import psutil

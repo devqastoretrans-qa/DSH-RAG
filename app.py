@@ -1552,7 +1552,7 @@ async def ask_api_v1_stream(
             mode=req_mode,
             query_vector=q_vec_v2,
         )
-        query_vector = search_output.get("query_vector")
+        query_vector = search_output.get("query_vector") or q_vec_v2
         retrieved_chunks = search_output.get("results", [])
         disambiguation_options = search_output.get("disambiguation_options", [])
 

@@ -122,9 +122,9 @@ def detect_personalization(answer_body: str, user_profile: Optional[Dict[str, An
             return True, f"phrase:{ph}"
 
     if isinstance(user_profile, dict):
-        for key in ("email",):
+        for key in ("email", "membership_level", "territory", "tier_name", "plan"):
             val = str(user_profile.get(key) or "").strip().lower()
-            if len(val) > 4 and val in low:
+            if len(val) > 3 and val in low:
                 return True, f"profile_{key}_leaked"
         for list_key in ("courses_purchased", "books_purchased", "owned_products", "all_purchases"):
             items = user_profile.get(list_key) or []
@@ -452,9 +452,15 @@ class SemanticCacheV2:
         expires_at = now + (base_ttl * jitter)
 
         sources = response.get("sources") or []
-        doc_ids = sorted({str(s.get("document_id")) for s in sources if s.get("document_id")})
+        doc_ids = sorted({str(s.get("document_id") or s.get("doc_id")) for s in sources if (s.get("document_id") or s.get("doc_id"))})
         raw_chunks = response.get("raw_chunks") or []
-        drive_ids = sorted({str(c.get("drive_file_id")) for c in raw_chunks if c.get("drive_file_id") and c.get("drive_file_id") != "local"})
+        drive_ids = sorted(
+            {
+                str(c.get("drive_file_id"))
+                for c in (list(raw_chunks) + list(sources))
+                if c.get("drive_file_id") and c.get("drive_file_id") != "local"
+            }
+        )
         usage = response.get("usage") or {}
         tokens_est = int(usage.get("total_tokens", 0) or 0)
 
