@@ -88,6 +88,7 @@ def test_1191_1192_cross_user_acceptance(tmp_path, monkeypatch):
         }
 
     with patch.object(rag_service, "search_similar_chunks", side_effect=fake_search), \
+         patch.object(OpenAIGeneratorService, "is_configured", return_value=True), \
          patch.object(OpenAIGeneratorService, "generate_answer", fake_generate):
         res_1191 = rag_service.execute_rag_pipeline(
             query="Who is Sarah",
@@ -221,6 +222,7 @@ def test_follow_up_bypassed(tmp_path, monkeypatch):
         return {"answer": "Hi Bob, here is more detail.", "sources": [], "tokens_used": {"total_tokens": 100}}
 
     with patch.object(rag_service, "search_similar_chunks", side_effect=fake_search), \
+         patch.object(OpenAIGeneratorService, "is_configured", return_value=True), \
          patch.object(OpenAIGeneratorService, "generate_answer", fake_generate):
         rag_service.execute_rag_pipeline(
             "Who is Sarah",
@@ -401,6 +403,7 @@ def test_singleflight_20_concurrent_requests(tmp_path, monkeypatch):
         results.append(res)
 
     with patch.object(rag_service, "search_similar_chunks", side_effect=slow_search), \
+         patch.object(OpenAIGeneratorService, "is_configured", return_value=True), \
          patch.object(OpenAIGeneratorService, "generate_answer", slow_generate):
         threads = [threading.Thread(target=worker, args=(i,)) for i in range(20)]
         for t in threads:
