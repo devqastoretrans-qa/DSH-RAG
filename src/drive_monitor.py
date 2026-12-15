@@ -228,6 +228,10 @@ class DriveMonitor:
                         error=str(e)
                     )
 
+            # Purge vectors for Drive files that were deleted/trashed from Drive
+            active_drive_ids = {f["id"] for f in files if f.get("id")}
+            result["deleted"] = self._purge_deleted_drive_files(active_drive_ids)
+
         except Exception as scan_err:
             log_application("ERROR", f"Error during Drive scan cycle: {scan_err}")
             result["error"] = str(scan_err)
@@ -243,6 +247,60 @@ class DriveMonitor:
             )
 
         return result
+
+    def _purge_deleted_drive_files(self, active_drive_ids: set) -> int:
+        """
+        Removes Qdrant vectors for Drive files no longer present in active_drive_ids.
+        Skips manual uploads ('local') and aborts safely per collection on any error.
+        """
+        from src.qdrant_service import get_qdrant_service
+        from src.config import (
+            CLINICAL_COLLECTIONS,
+            PLATFORM_COLLECTION,
+            OWNER_COLLECTION,
+            LEARNING_COLLECTION,
+            COACHING_COLLECTION,
+        )
+
+        collections = [c["collection_name"] for c in CLINICAL_COLLECTIONS.values()] + [
+            "documents",
+            PLATFORM_COLLECTION["collection_name"],
+            OWNER_COLLECTION["collection_name"],
+            LEARNING_COLLECTION["collection_name"],
+            COACHING_COLLECTION["collection_name"],
+        ]
+
+        qdrant = get_qdrant_service()
+        deleted_count = 0
+
+        for col_name in dict.fromkeys(collections):
+            try:
+                stale_ids = set()
+                offset = None
+                while True:
+                    pts, next_offset = qdrant.client.scroll(
+                        collection_name=col_name,
+                        limit=200,
+                        offset=offset,
+                        with_payload=["drive_file_id"],
+                        with_vectors=False,
+                    )
+                    for pt in pts:
+                        fid = (pt.payload or {}).get("drive_file_id")
+                        if fid and fid != "local" and fid not in active_drive_ids:
+                            stale_ids.add(fid)
+                    if next_offset is None:
+                        break
+                    offset = next_offset
+
+                for fid in stale_ids:
+                    qdrant.delete_drive_file_vectors(fid, collection_name=col_name)
+                    deleted_count += 1
+                    log_application("INFO", f"DriveMonitor: Purged deleted Drive file '{fid}' from '{col_name}'.")
+            except Exception as e:
+                log_application("WARNING", f"DriveMonitor: Deletion sync skipped for '{col_name}': {e}")
+
+        return deleted_count
 
 
 _drive_monitor_instance: Optional[DriveMonitor] = None
