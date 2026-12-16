@@ -69,15 +69,80 @@
         #dsh-voice-status-pill[data-state="listening"] { background: #c53030; }
         #dsh-voice-status-pill[data-state="thinking"] { background: #b7791f; }
         #dsh-voice-status-pill[data-state="speaking"] { background: #2f855a; }
+        /* Sarah AI 7th Tab & Center Panel */
+        #dsh-sarah-ai-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        #dsh-sarah-ai-tab:hover { color: #e2e8f0; background: rgba(255, 255, 255, 0.06); }
+        #dsh-sarah-ai-tab.active { background: #10b981; color: #ffffff; font-weight: 600; }
+        html.light #dsh-sarah-ai-tab, body.light #dsh-sarah-ai-tab { color: #475569; }
+        html.light #dsh-sarah-ai-tab.active, body.light #dsh-sarah-ai-tab.active { background: #10b981; color: #ffffff; }
+        #dsh-sarah-ai-panel {
+            display: none;
+            position: fixed;
+            inset: 60px 0 0 260px;
+            z-index: 40;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: #0b1120;
+            color: #f8fafc;
+        }
+        html.light #dsh-sarah-ai-panel, body.light #dsh-sarah-ai-panel { background: #f8fafc; color: #0f172a; }
+        @media (max-width: 768px) { #dsh-sarah-ai-panel { inset: 60px 0 0 0; } }
+        body.dsh-sarah-ai-active #dsh-sarah-ai-panel { display: flex; }
+        #dsh-voice-center-btn {
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #fff;
+            background: #1b365d;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+        #dsh-voice-center-btn:hover { transform: scale(1.04); }
+        #dsh-voice-center-btn[data-state="listening"] { background: #c53030; animation: dshPulse 1.2s infinite; }
+        #dsh-voice-center-btn[data-state="thinking"] { background: #b7791f; }
+        #dsh-voice-center-btn[data-state="speaking"] { background: #2f855a; }
+        .dsh-sarah-title { font-size: 22px; font-weight: 700; margin-top: 4px; }
+        .dsh-sarah-sub { font-size: 14px; opacity: 0.72; }
     </style>
+    <div id="dsh-sarah-ai-panel" aria-live="polite">
+        <button id="dsh-voice-center-btn" data-state="idle" aria-label="Sarah AI Voice">SARAH<br>AI</button>
+        <div class="dsh-sarah-title">Sarah AI</div>
+        <div class="dsh-sarah-sub">Tap to talk</div>
+    </div>
     <div id="dsh-voice-status-pill" data-state="idle"></div>
     <button id="dsh-voice-agent-btn" data-state="idle" title="Voice Assistant (Click to speak)" aria-label="Voice Assistant">SARAH<br>AI</button>
     <script>
     (function () {
         const btn = document.getElementById('dsh-voice-agent-btn');
+        const centerBtn = document.getElementById('dsh-voice-center-btn');
         const pill = document.getElementById('dsh-voice-status-pill');
         if (!btn) return;
         let state = 'idle';
+        let sarahAiActive = false;
         let recorder = null;
         let chunks = [];
         let stream = null;
@@ -104,9 +169,12 @@
 
         function setState(next) {
             state = next;
-            btn.setAttribute('data-state', next);
             const icons = { idle: 'SARAH<br>AI', listening: '⏹', thinking: '⏳', speaking: '🔊' };
-            btn.innerHTML = icons[next] || 'SARAH<br>AI';
+            [btn, centerBtn].forEach((b) => {
+                if (!b) return;
+                b.setAttribute('data-state', next);
+                b.innerHTML = icons[next] || 'SARAH<br>AI';
+            });
             if (pill) {
                 const labels = {
                     idle: '',
@@ -164,7 +232,7 @@
             }
         }
 
-        btn.addEventListener('click', async () => {
+        async function handleVoiceClick() {
             if (state === 'speaking') { stopPlayback(); return; }
             if (state === 'thinking') return;
             if (state === 'listening' && recorder) {
@@ -195,7 +263,62 @@
                 setState('idle');
                 btn.title = 'Microphone permission denied or unavailable';
             }
-        });
+        }
+
+        btn.addEventListener('click', handleVoiceClick);
+        if (centerBtn) centerBtn.addEventListener('click', handleVoiceClick);
+
+        function setSarahTabActive(active) {
+            sarahAiActive = active;
+            document.body.classList.toggle('dsh-sarah-ai-active', active);
+            const tab = document.getElementById('dsh-sarah-ai-tab');
+            if (tab) tab.classList.toggle('active', active);
+            // Hide/restore sidebar & input/filter elements without touching React state or chat endpoints
+            document.querySelectorAll('button, input, textarea').forEach((el) => {
+                const txt = (el.textContent || '').trim();
+                if (txt.includes('New Chat') || (el.tagName === 'TEXTAREA')) {
+                    const box = el.closest('form') || el.parentElement;
+                    if (box) box.style.visibility = active ? 'hidden' : '';
+                }
+            });
+            document.querySelectorAll('aside nav, aside ul, [class*="history"]').forEach((el) => {
+                if (el.closest('aside')) el.style.visibility = active ? 'hidden' : '';
+            });
+            document.querySelectorAll('header button, nav button').forEach((b) => {
+                const t = (b.textContent || '').trim();
+                if (t === 'All' || t === 'User Query' || t === 'Retrieval Context') {
+                    const grp = b.parentElement;
+                    if (grp) grp.style.visibility = active ? 'hidden' : '';
+                }
+            });
+        }
+
+        function mountSarahTab() {
+            if (document.getElementById('dsh-sarah-ai-tab')) return;
+            const coachingBtn = Array.from(document.querySelectorAll('button')).find((b) => (b.textContent || '').includes('Coaching Agent'));
+            if (!coachingBtn || !coachingBtn.parentElement) return;
+            const tray = coachingBtn.parentElement;
+            tray.style.overflowX = 'auto';
+            tray.style.maxWidth = '100%';
+            const tab = document.createElement('button');
+            tab.id = 'dsh-sarah-ai-tab';
+            tab.type = 'button';
+            tab.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>Sarah AI</span>';
+            tab.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setSarahTabActive(true);
+            });
+            tray.appendChild(tab);
+            Array.from(tray.querySelectorAll('button')).forEach((b) => {
+                if (b.id !== 'dsh-sarah-ai-tab') {
+                    b.addEventListener('click', () => setSarahTabActive(false));
+                }
+            });
+        }
+
+        const obs = new MutationObserver(mountSarahTab);
+        obs.observe(document.body, { childList: true, subtree: true });
+        mountSarahTab();
     })();
     </script>
 </body>
