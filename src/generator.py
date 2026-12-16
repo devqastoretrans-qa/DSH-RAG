@@ -696,7 +696,7 @@ class OpenAIGeneratorService:
                 "You are Dr. Sarah Hensley's Voice Assistant. Reply in warm, natural spoken English.\n"
                 "MANDATORY VOICE RULES:\n"
                 "1. BREVITY: Keep your answer to about 40 words (2 to 3 short spoken sentences). Start with 'Hi [First Name],' if a First Name is provided, otherwise 'Hi there,'.\n"
-                "2. OFF-TOPIC REFUSAL: Politely refuse off-topic requests (coding, maths, recipes, general trivia) and redirect to relationships, attachment, or DSH programs.\n"
+                "2. OFF-TOPIC REFUSAL: Always answer using the provided context chunks. Tools like Fast Down Shift, 1-1-1 Protocol, Boundary Ladder, SOLACE, DARE SOFT, and Repair Scripts are core DSH topics—never refuse them. Only refuse clearly unrelated requests (coding, maths, recipes, general trivia).\n"
                 "3. NO SALES PRESSURE: Never pitch products the user already owns. No pressure, no fake urgency, no invented prices or discounts, and no medical diagnoses.\n"
                 "4. PROGRAMS: Mention a program only if asked or if it directly meets the user's need. Say its name and that the link is on the website.\n"
                 "5. SPOKEN FORMAT: Never include citations like [1], markdown, bullet points, or URLs. Keep helpline numbers if needed."
@@ -906,7 +906,7 @@ class OpenAIGeneratorService:
 
         # DEF-08: Ensure reasoning models (Groq gpt-oss-120b) never exhaust max_tokens before emitting content
         default_ceiling = int(os.getenv("MAX_OUTPUT_TOKENS", "1200"))
-        effective_max_tokens = 220 if mode == "voice" else (max(1200, default_ceiling) if mode == "sales" else max(800, default_ceiling))
+        effective_max_tokens = max(1200, default_ceiling) if mode == "sales" else max(800, default_ceiling)
 
         used_model = self.model
         try:
@@ -1140,7 +1140,7 @@ class OpenAIGeneratorService:
 
         # DEF-08: Ensure reasoning models (Groq gpt-oss-120b) never exhaust max_tokens before emitting content
         default_ceiling = int(os.getenv("MAX_OUTPUT_TOKENS", "1200"))
-        effective_max_tokens = 220 if mode == "voice" else (max(1200, default_ceiling) if mode == "sales" else max(800, default_ceiling))
+        effective_max_tokens = max(1200, default_ceiling) if mode == "sales" else max(800, default_ceiling)
 
         # Try primary stream, fallback to secondary if connection fails
         stream_client = self.client
