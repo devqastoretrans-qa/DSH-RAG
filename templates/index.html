@@ -3660,11 +3660,34 @@
             70% { box-shadow: 0 0 0 14px rgba(197, 48, 48, 0); }
             100% { box-shadow: 0 0 0 0 rgba(197, 48, 48, 0); }
         }
+        #dsh-voice-status-pill {
+            position: fixed;
+            right: 106px;
+            bottom: 124px;
+            z-index: 9999;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            background: #1b365d;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            white-space: nowrap;
+        }
+        #dsh-voice-status-pill.visible { opacity: 1; }
+        #dsh-voice-status-pill[data-state="listening"] { background: #c53030; }
+        #dsh-voice-status-pill[data-state="thinking"] { background: #b7791f; }
+        #dsh-voice-status-pill[data-state="speaking"] { background: #2f855a; }
     </style>
+    <div id="dsh-voice-status-pill" data-state="idle"></div>
     <button id="dsh-voice-agent-btn" data-state="idle" title="Voice Assistant (Click to speak)" aria-label="Voice Assistant">SARAH<br>AI</button>
     <script>
     (function () {
         const btn = document.getElementById('dsh-voice-agent-btn');
+        const pill = document.getElementById('dsh-voice-status-pill');
         if (!btn) return;
         let state = 'idle';
         let recorder = null;
@@ -3673,12 +3696,40 @@
         let maxTimer = null;
         let player = new Audio();
         let audioUrl = null;
+        let audioCtx = null;
+
+        function playTone(freq, dur) {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
 
         function setState(next) {
             state = next;
             btn.setAttribute('data-state', next);
             const icons = { idle: 'SARAH<br>AI', listening: '⏹', thinking: '⏳', speaking: '🔊' };
             btn.innerHTML = icons[next] || 'SARAH<br>AI';
+            if (pill) {
+                const labels = {
+                    idle: '',
+                    listening: 'Speak now · Tap to send',
+                    thinking: 'Thinking...',
+                    speaking: 'Speaking · Tap to stop'
+                };
+                pill.setAttribute('data-state', next);
+                pill.textContent = labels[next] || '';
+                pill.classList.toggle('visible', next !== 'idle');
+            }
         }
 
         function stopPlayback() {
@@ -3730,6 +3781,7 @@
             if (state === 'thinking') return;
             if (state === 'listening' && recorder) {
                 clearTimeout(maxTimer);
+                playTone(440, 0.1);
                 recorder.stop();
                 return;
             }
@@ -3746,6 +3798,7 @@
                     sendAudio(blob);
                 };
                 recorder.start();
+                playTone(660, 0.12);
                 setState('listening');
                 maxTimer = setTimeout(() => {
                     if (state === 'listening' && recorder) recorder.stop();
