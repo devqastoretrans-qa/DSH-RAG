@@ -71,3 +71,10 @@ Thumbs.db
 
 # Frontend Dependencies (build artifacts in static/dist are tracked for Python-only deploys)
 frontend/node_modules/
+
+# Local-only docs, reports, and audit files
+archive/
+reports/
+docs/
+rag_audit/
+RAG_COMPLETE_TECHNICAL_DOCUMENTATION.pdf
