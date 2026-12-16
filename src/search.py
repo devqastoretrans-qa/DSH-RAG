@@ -299,6 +299,29 @@ def search_similar_chunks(
             except Exception as e:
                 print(f"[Search] Learning collection lookup skipped ({learning_col}): {e}")
 
+        elif mode == "voice":
+            # Voice Agent searches ALL ingested Drive collections with no lane isolation
+            extra_cols = [
+                ("sales", qdrant.collection_name, "Sales & Programs"),
+                ("platform", get_platform_collection_name(), "Platform Guide"),
+                ("owner", get_owner_collection_name(), "Owner Voice"),
+                ("learning", get_learning_collection_name(), "Learning Curriculum"),
+                ("coaching", get_coaching_collection_name(), "Coaching Playbook"),
+            ]
+            for c_key, c_name, c_disp in extra_cols:
+                try:
+                    c_hits = qdrant.search_similar(query_vector, top_k=fetch_per_col, collection_name=c_name)
+                    for c in c_hits:
+                        if not c.get("folder_display"):
+                            c["folder_display"] = c_disp
+                        if not c.get("collection_key"):
+                            c["collection_key"] = c_key
+                        if not c.get("category"):
+                            c["category"] = c_key
+                    candidates.extend(c_hits)
+                except Exception as e:
+                    print(f"[Search] Voice collection lookup skipped ({c_name}): {e}")
+
         # Coaching Agent merges Playbook & SOLACE docs with Clinical Science
         elif mode == "coaching":
             coaching_col = get_coaching_collection_name()

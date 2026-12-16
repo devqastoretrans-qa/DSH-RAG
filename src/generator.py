@@ -7,6 +7,19 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def clean_text_for_voice(text: str) -> str:
+    """Strips citations, markdown, and URLs for natural TTS while preserving helpline numbers."""
+    if not text:
+        return ""
+    cleaned = strip_citation_markers(text)
+    cleaned = re.sub(r"https?://\S+|www\.\S+", "", cleaned)
+    cleaned = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", cleaned)
+    cleaned = re.sub(r"[*_`#>]+", "", cleaned)
+    cleaned = re.sub(r"(?m)^\s*[-•]\s+", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
 def strip_citation_markers(text: str) -> str:
     """
     Strips inline bracketed citation references such as [1], [2], [1][2], [1, 2],
@@ -678,6 +691,16 @@ class OpenAIGeneratorService:
                 "6. CRISIS & SAFETY PROTOCOL:\n"
                 "   - If the user describes active domestic violence, physical danger, or self-harm, immediately halt coaching and provide crisis support resources (National Domestic Violence Hotline: 1-800-799-7233, Suicide & Crisis Lifeline: 988)."
             )
+        elif mode == "voice":
+            return (
+                "You are Dr. Sarah Hensley's Voice Assistant. Reply in warm, natural spoken English.\n"
+                "MANDATORY VOICE RULES:\n"
+                "1. BREVITY: Keep your answer to about 40 words (2 to 3 short spoken sentences). Start with 'Hi [First Name],' if a First Name is provided, otherwise 'Hi there,'.\n"
+                "2. OFF-TOPIC REFUSAL: Politely refuse off-topic requests (coding, maths, recipes, general trivia) and redirect to relationships, attachment, or DSH programs.\n"
+                "3. NO SALES PRESSURE: Never pitch products the user already owns. No pressure, no fake urgency, no invented prices or discounts, and no medical diagnoses.\n"
+                "4. PROGRAMS: Mention a program only if asked or if it directly meets the user's need. Say its name and that the link is on the website.\n"
+                "5. SPOKEN FORMAT: Never include citations like [1], markdown, bullet points, or URLs. Keep helpline numbers if needed."
+            )
         else:
             return (
                 "You are the clinical educational AI Assistant for Dr. Sarah Hensley.\n"
@@ -883,7 +906,7 @@ class OpenAIGeneratorService:
 
         # DEF-08: Ensure reasoning models (Groq gpt-oss-120b) never exhaust max_tokens before emitting content
         default_ceiling = int(os.getenv("MAX_OUTPUT_TOKENS", "1200"))
-        effective_max_tokens = max(1200, default_ceiling) if mode == "sales" else max(800, default_ceiling)
+        effective_max_tokens = 220 if mode == "voice" else (max(1200, default_ceiling) if mode == "sales" else max(800, default_ceiling))
 
         used_model = self.model
         try:
@@ -1117,7 +1140,7 @@ class OpenAIGeneratorService:
 
         # DEF-08: Ensure reasoning models (Groq gpt-oss-120b) never exhaust max_tokens before emitting content
         default_ceiling = int(os.getenv("MAX_OUTPUT_TOKENS", "1200"))
-        effective_max_tokens = max(1200, default_ceiling) if mode == "sales" else max(800, default_ceiling)
+        effective_max_tokens = 220 if mode == "voice" else (max(1200, default_ceiling) if mode == "sales" else max(800, default_ceiling))
 
         # Try primary stream, fallback to secondary if connection fails
         stream_client = self.client
