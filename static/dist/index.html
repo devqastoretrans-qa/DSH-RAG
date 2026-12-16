@@ -294,6 +294,10 @@
         }
 
         function mountSarahTab() {
+            document.querySelectorAll('button').forEach((b) => {
+                const t = (b.textContent || '').trim();
+                if (t.startsWith('Voice:')) b.style.display = 'none';
+            });
             if (document.getElementById('dsh-sarah-ai-tab')) return;
             const coachingBtn = Array.from(document.querySelectorAll('button')).find((b) => (b.textContent || '').includes('Coaching Agent'));
             if (!coachingBtn || !coachingBtn.parentElement) return;
