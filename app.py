@@ -1370,6 +1370,99 @@ async def stream_tts_endpoint(
     )
 
 
+@app.post(
+    "/api/voice/ask",
+    tags=["Voice Agent"],
+    summary="Voice-Only Push-to-Talk RAG Endpoint"
+)
+async def voice_ask_endpoint(
+    request: Request,
+    audio: UploadFile = File(...),
+    auth_claims: Dict[str, Any] = Depends(verify_chat_access)
+):
+    """
+    Voice-only endpoint: ElevenLabs Scribe STT -> execute_rag_pipeline(mode='voice')
+    -> ElevenLabs eleven_flash_v2_5 TTS MP3 stream.
+    """
+    import time as _time
+    from src.generator import clean_text_for_voice
+    from src.rag_service import execute_rag_pipeline
+    from src.tts_service import get_tts_service, transcribe_audio
+
+    t_start = _time.perf_counter()
+    client_ip = request.client.host if request.client else "unknown"
+    is_limited, retry_after = chat_rate_limiter.is_limited(client_ip)
+    if is_limited:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Rate limit exceeded for voice agent.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    max_bytes = 5 * 1024 * 1024
+    audio_bytes = await audio.read(max_bytes + 1)
+    if len(audio_bytes) > max_bytes:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Audio upload exceeds 5 MB limit.")
+
+    tts = get_tts_service()
+    uid = auth_claims["user_id"]
+
+    try:
+        t_stt0 = _time.perf_counter()
+        transcript = await run_in_threadpool(
+            transcribe_audio,
+            audio_bytes,
+            audio.filename or "voice.webm",
+            audio.content_type or "audio/webm",
+        )
+        stt_ms = round((_time.perf_counter() - t_stt0) * 1000, 1)
+
+        if not transcript:
+            fb = await run_in_threadpool(tts.get_fallback_audio, "silence")
+            return StreamingResponse(iter([fb]), media_type="audio/mpeg", headers={"Cache-Control": "no-store", "X-Voice-Fallback": "silence"})
+
+        user_profile = await run_in_threadpool(get_user_db().get_user_profile, uid)
+        t_rag0 = _time.perf_counter()
+        rag_res = await run_in_threadpool(
+            execute_rag_pipeline,
+            query=transcript,
+            user_id=uid,
+            top_k=4,
+            mode="voice",
+            user_profile=user_profile,
+        )
+        rag_ms = round((_time.perf_counter() - t_rag0) * 1000, 1)
+
+        raw_answer = rag_res.get("answer") or ""
+        is_crisis = rag_res.get("ai_model") == "safety-crisis-guardrail"
+        spoken_text = raw_answer if is_crisis else clean_text_for_voice(raw_answer)
+        if not spoken_text:
+            fb = await run_in_threadpool(tts.get_fallback_audio, "error")
+            return StreamingResponse(iter([fb]), media_type="audio/mpeg", headers={"Cache-Control": "no-store", "X-Voice-Fallback": "error"})
+
+        t_tts0 = _time.perf_counter()
+        audio_iter, tts_hit = await run_in_threadpool(tts.prepare_stream, spoken_text, "voice")
+        tts_ms = round((_time.perf_counter() - t_tts0) * 1000, 1)
+        total_ms = round((_time.perf_counter() - t_start) * 1000, 1)
+        logger.info(
+            f"[VoiceAgent] uid={uid} cache={rag_res.get('cache_status') or ('hit' if rag_res.get('cached') else 'miss')} "
+            f"stt_ms={stt_ms} rag_ms={rag_ms} tts_ms={tts_ms} total_ms={total_ms}"
+        )
+        return StreamingResponse(
+            audio_iter,
+            media_type="audio/mpeg",
+            headers={
+                "Cache-Control": "no-store",
+                "X-TTS-Cache": "HIT" if tts_hit else "MISS",
+                "X-Voice-Cache": str(rag_res.get("cache_status") or ("hit" if rag_res.get("cached") else "miss")),
+            },
+        )
+    except Exception as exc:
+        logger.error(f"[VoiceAgent] Error for user '{uid}': {exc}")
+        fb = await run_in_threadpool(tts.get_fallback_audio, "error")
+        return StreamingResponse(iter([fb]), media_type="audio/mpeg", headers={"Cache-Control": "no-store", "X-Voice-Fallback": "error"})
+
+
 
 @app.post(
     "/api/v1/ask/stream",

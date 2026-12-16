@@ -79,7 +79,7 @@ def get_tts_max_chars() -> int:
 def resolve_voice_id(mode: str = "owner") -> str:
     """Resolve ElevenLabs voice ID for the given agent mode."""
     clean_mode = (mode or "owner").strip().lower()
-    if clean_mode == "owner":
+    if clean_mode in ("owner", "voice"):
         vid = os.getenv("ELEVENLABS_OWNER_VOICE_ID", "").strip()
         if vid:
             return vid
@@ -295,6 +295,59 @@ class ElevenLabsTTSService:
                 self._put_cached_audio(key, b"".join(chunks))
 
         return _stream_and_cache(), False
+
+
+    def get_fallback_audio(self, kind: str = "error") -> bytes:
+        """Returns cached MP3 bytes for 'silence', 'error', or 'crisis' spoken fallbacks."""
+        messages = {
+            "silence": "I didn't catch that. Please tap the microphone and try speaking again.",
+            "error": "Sorry, something went wrong on my end. Please try again in a moment.",
+            "crisis": (
+                "If you are in acute distress or unsafe, please call or text 988 for the Suicide and Crisis Lifeline, "
+                "text HOME to 741741 for the Crisis Text Line, or call 1-800-799-7233 for the National Domestic Violence Hotline."
+            ),
+        }
+        text = messages.get(kind, messages["error"])
+        try:
+            chunks, _ = self.prepare_stream(text, mode="voice")
+            data = b"".join(chunks)
+            if data:
+                return data
+        except Exception:
+            try:
+                chunks, _ = self._prepare_edge_stream(text)
+                data = b"".join(chunks)
+                if data:
+                    return data
+            except Exception:
+                pass
+        return b"\xff\xfb\x90\x00" + (b"\x00" * 64)
+
+
+def transcribe_audio(
+    audio_bytes: bytes,
+    filename: str = "voice.webm",
+    mime_type: str = "audio/webm",
+    timeout: float = 20.0,
+) -> str:
+    """Transcribes speech audio to text using ElevenLabs Scribe STT."""
+    api_key = get_elevenlabs_api_key()
+    if not api_key:
+        raise TTSConfigurationError("ElevenLabs is not configured (missing ELEVENLABS_API_KEY).")
+    if not audio_bytes:
+        return ""
+    url = "https://api.elevenlabs.io/v1/speech-to-text"
+    headers = {"xi-api-key": api_key}
+    files = {"file": (filename, audio_bytes, mime_type or "audio/webm")}
+    data = {"model_id": "scribe_v1"}
+    try:
+        resp = requests.post(url, headers=headers, files=files, data=data, timeout=timeout)
+    except requests.RequestException as exc:
+        raise TTSUpstreamError(f"ElevenLabs STT network error: {exc}") from exc
+    if resp.status_code >= 400:
+        raise TTSUpstreamError(f"ElevenLabs STT HTTP {resp.status_code}: {resp.text[:200]}")
+    payload = resp.json() if resp.content else {}
+    return (payload.get("text") or "").strip()
 
 
 _tts_service: Optional[ElevenLabsTTSService] = None

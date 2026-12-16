@@ -15,6 +15,132 @@
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 antialiased">
     <div id="root"></div>
-  </body>
+      <style>
+        #dsh-voice-agent-btn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 9999;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+            background: #1b365d;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+        #dsh-voice-agent-btn:hover { transform: scale(1.06); }
+        #dsh-voice-agent-btn[data-state="listening"] { background: #c53030; animation: dshPulse 1.2s infinite; }
+        #dsh-voice-agent-btn[data-state="thinking"] { background: #b7791f; }
+        #dsh-voice-agent-btn[data-state="speaking"] { background: #2f855a; }
+        @keyframes dshPulse {
+            0% { box-shadow: 0 0 0 0 rgba(197, 48, 48, 0.6); }
+            70% { box-shadow: 0 0 0 14px rgba(197, 48, 48, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(197, 48, 48, 0); }
+        }
+    </style>
+    <button id="dsh-voice-agent-btn" data-state="idle" title="Voice Assistant (Click to speak)" aria-label="Voice Assistant">🎤</button>
+    <script>
+    (function () {
+        const btn = document.getElementById('dsh-voice-agent-btn');
+        if (!btn) return;
+        let state = 'idle';
+        let recorder = null;
+        let chunks = [];
+        let stream = null;
+        let maxTimer = null;
+        let player = new Audio();
+        let audioUrl = null;
+
+        function setState(next) {
+            state = next;
+            btn.setAttribute('data-state', next);
+            const icons = { idle: '🎤', listening: '⏹', thinking: '⏳', speaking: '🔊' };
+            btn.textContent = icons[next] || '🎤';
+        }
+
+        function stopPlayback() {
+            player.pause();
+            player.currentTime = 0;
+            if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+            setState('idle');
+        }
+
+        player.addEventListener('ended', stopPlayback);
+        player.addEventListener('error', stopPlayback);
+
+        async function getToken() {
+            if (typeof chatSessionToken !== 'undefined' && chatSessionToken) return chatSessionToken;
+            const uid = (typeof currentUserId !== 'undefined' && currentUserId && currentUserId !== 'guest')
+                ? currentUserId
+                : (localStorage.getItem('dsh_user_id') || 'voice_user');
+            const resp = await fetch('/api/auth/token', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: String(uid), mode: 'generic' })
+            });
+            if (!resp.ok) return '';
+            const d = await resp.json();
+            return d.token || '';
+        }
+
+        async function sendAudio(blob) {
+            setState('thinking');
+            try {
+                const token = await getToken();
+                const fd = new FormData();
+                fd.append('audio', blob, 'voice.webm');
+                const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+                const resp = await fetch('/api/voice/ask', { method: 'POST', headers, body: fd });
+                if (!resp.ok) { setState('idle'); return; }
+                const mp3 = await resp.blob();
+                audioUrl = URL.createObjectURL(mp3);
+                player.src = audioUrl;
+                setState('speaking');
+                await player.play();
+            } catch (e) {
+                setState('idle');
+            }
+        }
+
+        btn.addEventListener('click', async () => {
+            if (state === 'speaking') { stopPlayback(); return; }
+            if (state === 'thinking') return;
+            if (state === 'listening' && recorder) {
+                clearTimeout(maxTimer);
+                recorder.stop();
+                return;
+            }
+            try {
+                // Unlock audio element on user gesture so playback works after async delay
+                player.src = '';
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                chunks = [];
+                recorder = new MediaRecorder(stream);
+                recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+                recorder.onstop = () => {
+                    stream.getTracks().forEach((t) => t.stop());
+                    const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+                    sendAudio(blob);
+                };
+                recorder.start();
+                setState('listening');
+                maxTimer = setTimeout(() => {
+                    if (state === 'listening' && recorder) recorder.stop();
+                }, 30000);
+            } catch (err) {
+                setState('idle');
+                btn.title = 'Microphone permission denied or unavailable';
+            }
+        });
+    })();
+    </script>
+</body>
 </html>
 
