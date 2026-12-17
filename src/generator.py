@@ -7,6 +7,20 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+_ANSWER_STYLE_DIRECTIVE = (
+    "\n\nANSWER STYLE (all modes):\n"
+    "Give the shortest answer that is still complete and accurate, so the user can read it quickly and act on it.\n"
+    "Structure:\n"
+    "1. Answer the question directly in 1-2 sentences. No introduction, and don't repeat the question.\n"
+    "2. Add only what the user needs to act, as up to 5 short points or steps. Use more only if a required step would be lost.\n"
+    "3. Include a warning or exception only if it affects safety or the result.\n"
+    "Length: Simple questions 40-80 words; how-to or explanations 100-180 words (go longer only if asked for detail or completeness requires it).\n"
+    "Completeness & accuracy: Answer every part of the question; never drop warnings/required steps; use only facts from the retrieved context (if something isn't covered, say so).\n"
+    "Leave out: Unasked background, repetition, closing summaries, and filler ('Great question', 'I hope this helps').\n"
+    "Keep all existing greeting, citation, and mode rules. In sales mode, keep 'Recommended Next Step' to 2 lines."
+)
+
+
 def clean_text_for_voice(text: str) -> str:
     """Strips citations, markdown, and URLs for natural TTS while preserving helpline numbers."""
     if not text:
@@ -883,7 +897,7 @@ class OpenAIGeneratorService:
                 )
             catalog_text = "\n".join(catalog_summary) if catalog_summary else "No unowned products remaining in catalog."
 
-        system_prompt = self._build_system_prompt(mode=mode)
+        system_prompt = self._build_system_prompt(mode=mode) + _ANSWER_STYLE_DIRECTIVE
 
         user_prompt_parts = []
         if user_profile_section:
@@ -1118,7 +1132,7 @@ class OpenAIGeneratorService:
                 )
             catalog_text = "\n".join(catalog_summary) if catalog_summary else "No unowned products remaining in catalog."
 
-        system_prompt = self._build_system_prompt(mode=mode)
+        system_prompt = self._build_system_prompt(mode=mode) + _ANSWER_STYLE_DIRECTIVE
 
         user_prompt_parts = []
         if user_profile_section:
