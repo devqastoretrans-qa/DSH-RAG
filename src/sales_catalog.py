@@ -64,7 +64,10 @@ CATALOG_PRODUCTS: List[Dict[str, Any]] = [
 
 
 def get_catalog_products() -> List[Dict[str, Any]]:
-    """Returns the full master catalog."""
+    """Returns hardcoded catalog only if ENABLE_HARDCODED_SALES_CATALOG=true; otherwise relies strictly on ingested PDFs."""
+    import os
+    if os.getenv("ENABLE_HARDCODED_SALES_CATALOG", "false").strip().lower() not in ("1", "true", "yes"):
+        return []
     return CATALOG_PRODUCTS
 
 
