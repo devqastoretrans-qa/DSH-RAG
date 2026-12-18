@@ -36,6 +36,7 @@ def isolated_cache(tmp_path, monkeypatch):
     db_file = tmp_path / "cache_v2_test.db"
     monkeypatch.setenv("CACHE_V2_ENABLED", "true")
     monkeypatch.setenv("CACHE_V2_DB_PATH", str(db_file))
+    monkeypatch.setenv("LANE_REDIRECT_ENABLED", "false")
     monkeypatch.setenv("CACHE_V2_THRESHOLD", "0.92")
     monkeypatch.setenv("CACHE_V2_MAX_ENTRIES", "100")
     reset_semantic_cache_v2_for_tests()
@@ -49,6 +50,7 @@ def test_1191_1192_cross_user_acceptance(tmp_path, monkeypatch):
     db_file = tmp_path / "cache_1191_1192.db"
     monkeypatch.setenv("CACHE_V2_ENABLED", "true")
     monkeypatch.setenv("CACHE_V2_DB_PATH", str(db_file))
+    monkeypatch.setenv("LANE_REDIRECT_ENABLED", "false")
     reset_semantic_cache_v2_for_tests()
 
     from src import rag_service
@@ -204,6 +206,7 @@ def test_hard_negatives_and_entity_number_guards(isolated_cache, embedder, store
 def test_follow_up_bypassed(tmp_path, monkeypatch):
     monkeypatch.setenv("CACHE_V2_ENABLED", "true")
     monkeypatch.setenv("CACHE_V2_DB_PATH", str(tmp_path / "followup.db"))
+    monkeypatch.setenv("LANE_REDIRECT_ENABLED", "false")
     reset_semantic_cache_v2_for_tests()
     from src import rag_service
     from src.generator import OpenAIGeneratorService
