@@ -939,14 +939,9 @@ class OpenAIGeneratorService:
         recommended_products = []
         catalog_text = ""
         if mode == "sales":
-            from src.sales_catalog import match_relevant_unowned_products
-            recommended_products = match_relevant_unowned_products(query=query, user_profile=user_context, limit=2)
-            catalog_summary = []
-            for p in recommended_products:
-                catalog_summary.append(
-                    f"- {p['name']} ({p['price']}): {p['description']} | Checkout: {p['checkout_url']}"
-                )
-            catalog_text = "\n".join(catalog_summary) if catalog_summary else "No unowned products remaining in catalog."
+            # Disabled hard-coded sales_catalog.py upsells; answer strictly from ingested documents.
+            recommended_products = []
+            catalog_text = ""
 
         system_prompt = self._build_system_prompt(mode=mode) + _ANSWER_STYLE_DIRECTIVE + _PER_BOT_ADDONS.get(mode, "")
 
