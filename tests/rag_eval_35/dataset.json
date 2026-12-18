@@ -1,0 +1,317 @@
+[
+  {
+    "id": 1,
+    "bot": "Clinical Educator",
+    "mode": "generic",
+    "question": "What is SOLACE and what is it used for?",
+    "expected_answer": "A short, guided practice for noticing what's happening in your body, a simple tool for regulating and becoming aware of physical sensations.",
+    "source_file": "doc_204a84ce_SOLACE_FAQ_V1.docx.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 2,
+    "bot": "Clinical Educator",
+    "mode": "generic",
+    "question": "In SOLACE, will I see how my sensations changed from start to finish?",
+    "expected_answer": "No, SOLACE isn't designed to compare before and after, since the point is noticing, not necessarily changing the sensation.",
+    "source_file": "doc_204a84ce_SOLACE_FAQ_V1.docx.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 3,
+    "bot": "Clinical Educator",
+    "mode": "generic",
+    "question": "What is the Boundary Ladder tool?",
+    "expected_answer": "A tool for setting a boundary with your partner and working through it in escalating levels if it keeps getting tested or broken, with built-in check-ins and a script to help you communicate it.",
+    "source_file": "doc_2599e10e_Boundary_Ladder_FAQ_V1.docx.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 4,
+    "bot": "Clinical Educator",
+    "mode": "generic",
+    "question": "What does the Analyzer track for Boundary Ladder?",
+    "expected_answer": "Things like boundaries set, how many were marked resolved, check-ins logged, follow-ups due, and how many boundaries are at each level.",
+    "source_file": "doc_2599e10e_Boundary_Ladder_FAQ_V1.docx.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 5,
+    "bot": "Clinical Educator",
+    "mode": "generic",
+    "question": "What is Fast Down Shift?",
+    "expected_answer": "A quick tool meant for when you're in an emergency in the moment and need to regulate fast. It offers a small menu of short exercises you can go through right away.",
+    "source_file": "doc_2fe9a351_Fast_Down_Shift_FAQ_V1.docx.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 6,
+    "bot": "Clinical Educator",
+    "mode": "generic",
+    "question": "Does SOLACE track how long I spend on it?",
+    "expected_answer": "Yes, the exercise tracks how long it takes you to go through it.",
+    "source_file": "doc_204a84ce_SOLACE_FAQ_V1.docx.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 7,
+    "bot": "Program Advisor",
+    "mode": "sales",
+    "question": "What is the Healing Anxious Attachment Masterclass?",
+    "expected_answer": "A 4-week intensive on-demand video masterclass specifically engineered for anxious attachers",
+    "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 8,
+    "bot": "Program Advisor",
+    "mode": "sales",
+    "question": "What is the price and format of the 4-Week Transformation Package?",
+    "expected_answer": "4-Week Transformation Package: $1,200 | Four 60-minute weekly sessions + direct WhatsApp voice-note support.",
+    "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 9,
+    "bot": "Program Advisor",
+    "mode": "sales",
+    "question": "What is the official booking URL for consultations?",
+    "expected_answer": "https://doctorsarahhensley.com/book-consultation",
+    "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 10,
+    "bot": "Program Advisor",
+    "mode": "sales",
+    "question": "What is The Attachment Compass: Book & Workbook?",
+    "expected_answer": "Dr. Sarah Hensley's bestselling definitive guide to understanding attachment styles, somatic triggers,",
+    "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 11,
+    "bot": "Program Advisor",
+    "mode": "sales",
+    "question": "How long is the Healing Anxious Attachment Masterclass?",
+    "expected_answer": "A 4-week intensive on-demand video masterclass specifically engineered for anxious attachers",
+    "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 12,
+    "bot": "Program Advisor",
+    "mode": "sales",
+    "question": "Does the 4-Week Transformation Package include WhatsApp support?",
+    "expected_answer": "Four 60-minute weekly sessions + direct WhatsApp voice-note support.",
+    "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 13,
+    "bot": "Platform Help",
+    "mode": "platform",
+    "question": "How do I log in to WooCommerce My Account?",
+    "expected_answer": "Go to https://dshstaging.doctorsarahhensley.com/my-account/, enter your Username or email address and Password, and click the Login button.",
+    "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 14,
+    "bot": "Platform Help",
+    "mode": "platform",
+    "question": "What is the URL for the WooCommerce My Account login page?",
+    "expected_answer": "https://dshstaging.doctorsarahhensley.com/my-account/",
+    "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 15,
+    "bot": "Platform Help",
+    "mode": "platform",
+    "question": "Where do I find the Boundary Ladder tool in the app?",
+    "expected_answer": "Under the Tools tab.",
+    "source_file": "doc_2599e10e_Boundary_Ladder_FAQ_V1.docx.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 16,
+    "bot": "Platform Help",
+    "mode": "platform",
+    "question": "What topics are covered in the DSH Platform User Guide?",
+    "expected_answer": "Verified Platform Navigation, Account Access, Courses, Coaching Booking, Billing, Policies, and Support Reference",
+    "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 17,
+    "bot": "Platform Help",
+    "mode": "platform",
+    "question": "What credentials are needed to log in at /my-account/?",
+    "expected_answer": "enter your Username or email address and Password, and click the Login button.",
+    "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 18,
+    "bot": "Platform Help",
+    "mode": "platform",
+    "question": "What is the main website domain for the DSH Platform User Guide?",
+    "expected_answer": "https://dshstaging.doctorsarahhensley.com/",
+    "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 19,
+    "bot": "Owner Agent",
+    "mode": "owner",
+    "question": "What is Dr. Sarah Hensley's view on online attachment quizzes?",
+    "expected_answer": "Online attachment quizzes are not credible and offer no scientific validity around proper attachment style assessment.",
+    "source_file": "doc_b3b22c3e_DSH_OWNER_FAQS_AND_PHILOSOPHY.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 20,
+    "bot": "Owner Agent",
+    "mode": "owner",
+    "question": "What is the difference between self-paced education and Hybrid Group programs?",
+    "expected_answer": "Self-paced coursework provides lifelong access to foundational education, tools, and frameworks, while Hybrid Group programs add live coaching calls, community accountability, real-time attunement, and Q&A tailored to your situation.",
+    "source_file": "doc_b3b22c3e_DSH_OWNER_FAQS_AND_PHILOSOPHY.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 21,
+    "bot": "Owner Agent",
+    "mode": "owner",
+    "question": "What are Dr. Sarah Hensley's nicknames and professional roles?",
+    "expected_answer": "Dr. Sarah Hensley, widely known as \"The Love Doc\" and \"The Dating Decoder,\" is a social psychologist, researcher, educator, podcaster,",
+    "source_file": "doc_cdcfd2d0_DSH_OWNER_VOICE_GUIDE.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 22,
+    "bot": "Owner Agent",
+    "mode": "owner",
+    "question": "How does Dr. Hensley compare attachment coaching to traditional talk therapy?",
+    "expected_answer": "Rather than spending years simply dissecting past history, Dr. Hensley compares attachment coaching to a sports coach providing immediate, play-by-play winning strategies for the current game.",
+    "source_file": "doc_cdcfd2d0_DSH_OWNER_VOICE_GUIDE.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 23,
+    "bot": "Owner Agent",
+    "mode": "owner",
+    "question": "Does self-paced coursework provide lifelong access?",
+    "expected_answer": "Self-paced coursework provides lifelong access to foundational education, tools, and frameworks,",
+    "source_file": "doc_b3b22c3e_DSH_OWNER_FAQS_AND_PHILOSOPHY.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 24,
+    "bot": "Owner Agent",
+    "mode": "owner",
+    "question": "Can Dr. Hensley's action plans help couples in crisis even when therapy failed?",
+    "expected_answer": "Her action plans help both couples in crisis (even when therapy previously failed or divorce has been filed)",
+    "source_file": "doc_cdcfd2d0_DSH_OWNER_VOICE_GUIDE.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 25,
+    "bot": "Learning Agent",
+    "mode": "learning",
+    "question": "What is the Achieving Your Attachment Security Self-Paced Coaching Program?",
+    "expected_answer": "Comprehensive self-paced version of Dr. Hensley's 12-week signature curriculum accompanied by the 90-page interactive master workbook.",
+    "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 26,
+    "bot": "Learning Agent",
+    "mode": "learning",
+    "question": "How many weeks is Dr. Hensley's signature curriculum in the Achieving Your Attachment Security Self-Paced Coaching Program?",
+    "expected_answer": "12-week signature curriculum accompanied by the 90-page interactive master workbook.",
+    "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 27,
+    "bot": "Learning Agent",
+    "mode": "learning",
+    "question": "How many pages is the interactive master workbook for Achieving Your Attachment Security?",
+    "expected_answer": "90-page interactive master workbook.",
+    "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 28,
+    "bot": "Learning Agent",
+    "mode": "learning",
+    "question": "What is the purpose of the Learning Agent Master Curriculum & Study Guide?",
+    "expected_answer": "This document serves as the authoritative academic repository and instructional guide for the DSH Learning Agent",
+    "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 29,
+    "bot": "Learning Agent",
+    "mode": "learning",
+    "question": "Is there a course on getting an ex back in the Learning Agent curriculum?",
+    "expected_answer": "How to Get Your Ex Back the Secure Way with Dr. Sarah Hensley",
+    "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 30,
+    "bot": "Learning Agent",
+    "mode": "learning",
+    "question": "Which organization published the Learning Agent Master Curriculum & Study Guide?",
+    "expected_answer": "Dr. Sarah Hensley | Hensley Media & Consulting, LLC",
+    "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 31,
+    "bot": "Coaching Agent",
+    "mode": "coaching",
+    "question": "What does 'E — Emotional Safety & Non-Punitive Repair' mean in the Coaching Agent Playbook?",
+    "expected_answer": "Complete the interaction with reassurance and affectionate connection. Eliminate punitive aftermath behaviors such as the cold shoulder, passive aggression, or withholding intimacy. Re-establish emotional safety through consistent warmth.",
+    "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 32,
+    "bot": "Coaching Agent",
+    "mode": "coaching",
+    "question": "What is the purpose of the Coaching Agent Interactive Playbook?",
+    "expected_answer": "This playbook establishes the operational standards, clinical frameworks, and interactive dialogue flows for the DSH Coaching Agent",
+    "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+    "source_page": "Page 1"
+  },
+  {
+    "id": 33,
+    "bot": "Coaching Agent",
+    "mode": "coaching",
+    "question": "What punitive aftermath behaviors should be eliminated in Emotional Safety & Non-Punitive Repair?",
+    "expected_answer": "Eliminate punitive aftermath behaviors such as the cold shoulder, passive aggression, or withholding intimacy.",
+    "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 34,
+    "bot": "Coaching Agent",
+    "mode": "coaching",
+    "question": "How is emotional safety re-established after an interaction?",
+    "expected_answer": "Re-establish emotional safety through consistent warmth.",
+    "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+    "source_page": "Page 2"
+  },
+  {
+    "id": 35,
+    "bot": "Coaching Agent",
+    "mode": "coaching",
+    "question": "What is the Daily Rule in The No-Fail Conflict Resolution Protocol?",
+    "expected_answer": "Daily Rule: Only ONE",
+    "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+    "source_page": "Page 2"
+  }
+]

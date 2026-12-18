@@ -229,6 +229,27 @@ def execute_rag_pipeline(
     if is_follow_up:
         logger.info(f"[RAG] Follow-up detected. Stitched query: '{clean_query}' -> '{resolved_query}' (Parent chunk reuse: {can_reuse_chunks})")
 
+    # 1.5 Wrong-Bot Domain Redirect (zero-LLM MiniLM check, before cache/search/LLM)
+    from src.domain_router import get_domain_router
+    redir = get_domain_router().check_redirect(query=resolved_query, current_mode=mode)
+    if redir is not None:
+        resp = _build_fast_response(
+            answer_text=redir["answer"],
+            ai_model="domain-router-redirect",
+            user_id=effective_uid,
+            conversation_id=conversation_id,
+            clean_query=clean_query,
+            mode=mode,
+            user_profile=user_profile or {},
+            start_time=start_time,
+            conv_memory=conv_memory,
+        )
+        resp["redirect"] = True
+        resp["target_bot"] = redir.get("target_bot")
+        if redir.get("target_display_name"):
+            resp["target_display_name"] = redir["target_display_name"]
+        return resp
+
     # 1.5 Query Expansion with Dating Slang to Clinical Terminology
     expanded_query = expand_query_semantics(resolved_query)
 

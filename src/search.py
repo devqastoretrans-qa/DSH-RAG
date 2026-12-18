@@ -230,7 +230,7 @@ def search_similar_chunks(
         # Sales mode: searches sales collection ('documents')
         candidates = qdrant.search_similar(query_vector, top_k=fetch_k, collection_name=qdrant.collection_name)
     elif mode == "platform":
-        # Platform mode: searches strictly the dedicated Platform & Portal Guide collection
+        # Platform mode: searches Platform & Portal Guide collection + clinical 'tools' for in-app tool locations
         platform_col = get_platform_collection_name()
         candidates = qdrant.search_similar(query_vector, top_k=fetch_k, collection_name=platform_col)
         for c in candidates:
@@ -238,6 +238,13 @@ def search_similar_chunks(
                 c["folder_display"] = PLATFORM_COLLECTION["display_name"]
             if not c.get("collection_key"):
                 c["collection_key"] = "platform"
+        tools_candidates = qdrant.search_similar(query_vector, top_k=max(4, fetch_k // 2), collection_name="tools")
+        for c in tools_candidates:
+            if not c.get("folder_display"):
+                c["folder_display"] = "Tools"
+            if not c.get("collection_key"):
+                c["collection_key"] = "tools"
+        candidates.extend(tools_candidates)
     else:
         # Clinical (Generic) mode: determine target collections
         target_keys = []

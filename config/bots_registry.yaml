@@ -1,0 +1,168 @@
+# DSH-RAG Bot Domain Registry
+# Used by src/domain_router.py for zero-LLM wrong-bot redirect routing.
+# Sarah AI (voice agent) is exempt and intentionally omitted.
+
+bots:
+  - id: generic
+    display_name: Clinical Educator
+    purpose: "Relationship & attachment theory psychoeducation, somatic regulation tools, and clinical exercises."
+    redirect_target_allowed: true
+    redirect_text_template: "That kind of question is answered by the {display_name}, which helps with {purpose} Please ask it there."
+    keywords:
+      - solace
+      - boundary ladder
+      - fast down shift
+      - 1:1:1 journal
+      - dare soft
+      - somatic
+      - attachment style
+      - nervous system
+      - hyperarousal
+      - emotional regulation
+    examples:
+      - "What is SOLACE and what is it used for?"
+      - "In SOLACE, will I see how my sensations changed from start to finish?"
+      - "Does SOLACE track how long I spend on it?"
+      - "What is the Boundary Ladder tool?"
+      - "What does the Analyzer track for Boundary Ladder?"
+      - "What is Fast Down Shift?"
+      - "What is the 1:1:1 journal reflection method for emotional regulation?"
+      - "How can I calm acute nervous system hyperarousal during relationship anxiety?"
+      - "What is anxious attachment and how do protest behaviors show up?"
+      - "How do I use the DARE SOFT thought journal?"
+
+  - id: sales
+    display_name: Program Advisor
+    purpose: "Course recommendations, masterclasses, bundles, pricing, and consultation booking."
+    redirect_target_allowed: true
+    redirect_text_template: "That kind of question is answered by the {display_name}, which helps with {purpose} Please ask it there."
+    keywords:
+      - masterclass
+      - transformation package
+      - attachment compass
+      - secure bundle
+      - price
+      - cost
+      - enroll
+      - checkout
+      - book-consultation
+      - consultation
+    examples:
+      - "What is the Healing Anxious Attachment Masterclass?"
+      - "How long is the Healing Anxious Attachment Masterclass?"
+      - "What is the price and format of the 4-Week Transformation Package?"
+      - "Does the 4-Week Transformation Package include WhatsApp support?"
+      - "What is the official booking URL for consultations?"
+      - "What is The Attachment Compass: Book & Workbook?"
+      - "What is included in the Secure Bundle and what is the investment?"
+      - "I struggle with anxious attachment. Which $97 masterclass fits best?"
+      - "How much does 1:1 coaching or the 4-Week Transformation Package cost?"
+      - "Where can I enroll in Dr. Sarah Hensley's courses?"
+
+  - id: platform
+    display_name: Platform Help
+    purpose: "Website navigation, account login, WooCommerce orders, billing, refunds, and portal troubleshooting."
+    redirect_target_allowed: true
+    redirect_text_template: "That kind of question is answered by the {display_name}, which helps with {purpose} Please ask it there."
+    keywords:
+      - my-account
+      - woocommerce
+      - login
+      - password
+      - billing
+      - refund
+      - afterpay
+      - klarna
+      - reschedule
+      - affiliate
+    examples:
+      - "How do I log in to WooCommerce My Account?"
+      - "What is the URL for the WooCommerce My Account login page?"
+      - "What credentials are needed to log in at /my-account/?"
+      - "What is the main website domain for the DSH Platform User Guide?"
+      - "What topics are covered in the DSH Platform User Guide?"
+      - "How do I reset my portal password?"
+      - "Where can I download my order receipt or invoice?"
+      - "What is the refund and rescheduling policy for coaching sessions?"
+      - "Do you accept Afterpay or Klarna payment plans?"
+      - "How do I sign in to my affiliate account?"
+
+  - id: owner
+    display_name: Owner Agent
+    purpose: "Dr. Sarah Hensley's personal philosophy, credentials, podcast, and founder perspective."
+    redirect_target_allowed: true
+    redirect_text_template: "That kind of question is answered by the {display_name}, which helps with {purpose} Please ask it there."
+    keywords:
+      - love doc
+      - dating decoder
+      - online attachment quizzes
+      - talk therapy
+      - sports coach
+      - podcast
+      - founder
+      - hybrid group
+    examples:
+      - "What is Dr. Sarah Hensley's view on online attachment quizzes?"
+      - "What is the difference between self-paced education and Hybrid Group programs?"
+      - "What are Dr. Sarah Hensley's nicknames and professional roles?"
+      - "How does Dr. Hensley compare attachment coaching to traditional talk therapy?"
+      - "Does self-paced coursework provide lifelong access?"
+      - "Can Dr. Hensley's action plans help couples in crisis even when therapy failed?"
+      - "What is Dr. Sarah Hensley's podcast about?"
+      - "Why does Dr. Hensley say attachment coaching is like a sports coach?"
+      - "What are Dr. Hensley's academic credentials and background?"
+      - "Why are 1:1 sessions with Dr. Hensley exclusive?"
+
+  - id: learning
+    display_name: Learning Agent
+    purpose: "Course syllabi, lesson modules, workbooks, and Socratic study guidance."
+    redirect_target_allowed: true
+    redirect_text_template: "That kind of question is answered by the {display_name}, which helps with {purpose} Please ask it there."
+    keywords:
+      - syllabus
+      - curriculum
+      - 90-page
+      - master workbook
+      - study guide
+      - socratic
+      - module
+      - chapter
+      - hensley media
+    examples:
+      - "What is the Achieving Your Attachment Security Self-Paced Coaching Program?"
+      - "How many weeks is Dr. Hensley's signature curriculum in the Achieving Your Attachment Security Self-Paced Coaching Program?"
+      - "How many pages is the interactive master workbook for Achieving Your Attachment Security?"
+      - "What is the purpose of the Learning Agent Master Curriculum & Study Guide?"
+      - "Is there a course on getting an ex back in the Learning Agent curriculum?"
+      - "Which organization published the Learning Agent Master Curriculum & Study Guide?"
+      - "What are the four chapters in How to Get Your Ex Back the Secure Way?"
+      - "Can you quiz me on Module 1 of Attachment Science?"
+      - "What is the 3-Tier Socratic Guidance Rubric?"
+      - "Where do I find the workbook exercises for Module 6?"
+
+  - id: coaching
+    display_name: Coaching Agent
+    purpose: "Interactive 4-phase coaching, conflict resolution protocols, and non-punitive repair."
+    redirect_target_allowed: true
+    redirect_text_template: "That kind of question is answered by the {display_name}, which helps with {purpose} Please ask it there."
+    keywords:
+      - emotional safety
+      - non-punitive repair
+      - no-fail conflict
+      - talking partner
+      - listening partner
+      - cold shoulder
+      - withholding intimacy
+      - playbook
+      - 4-phase
+    examples:
+      - "What does 'E — Emotional Safety & Non-Punitive Repair' mean in the Coaching Agent Playbook?"
+      - "What is the purpose of the Coaching Agent Interactive Playbook?"
+      - "What punitive aftermath behaviors should be eliminated in Emotional Safety & Non-Punitive Repair?"
+      - "How is emotional safety re-established after an interaction?"
+      - "What is the Daily Rule in The No-Fail Conflict Resolution Protocol?"
+      - "What is the role of the Talking Partner vs Listening Partner?"
+      - "I feel very triggered right now after talking to my partner. Can you coach me through it?"
+      - "Help me craft a Level 1 Boundary statement without provoking defensive pushback."
+      - "How do I repair an emotional breach without being defensive?"
+      - "Walk me through the 4-phase reflective coaching conversation."

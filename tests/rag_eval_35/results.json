@@ -1,0 +1,635 @@
+{
+  "total_tokens": 100642,
+  "results": {
+    "1": {
+      "id": 1,
+      "bot": "Clinical Educator",
+      "mode": "generic",
+      "question": "What is SOLACE and what is it used for?",
+      "expected_answer": "A short, guided practice for noticing what's happening in your body, a simple tool for regulating and becoming aware of physical sensations.",
+      "source_file": "doc_204a84ce_SOLACE_FAQ_V1.docx.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "SOLACE is a short, guided practice for noticing what’s happening in your body, a simple tool for regulating and becoming aware of physical sensations. It is used to practice noticing sensations in your body, building moment‑to‑moment awareness that supports emotional regulation. You move through about five screens; on each you either pick a sensation from a preset list or type your own, then rate its intensity from 1 to 5. The exercise tracks how long you spend on it, but it does not show a before/after comparison—the goal is to help you notice sensations, not necessarily to reduce their intensity.",
+      "latency_ms": 33185.6,
+      "tokens": {
+        "prompt_tokens": 3004,
+        "completion_tokens": 360,
+        "total_tokens": 3364
+      },
+      "word_match_pct": 100.0,
+      "error": null
+    },
+    "2": {
+      "id": 2,
+      "bot": "Clinical Educator",
+      "mode": "generic",
+      "question": "In SOLACE, will I see how my sensations changed from start to finish?",
+      "expected_answer": "No, SOLACE isn't designed to compare before and after, since the point is noticing, not necessarily changing the sensation.",
+      "source_file": "doc_204a84ce_SOLACE_FAQ_V1.docx.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q2,\n\nNo, SOLACE does not show a before‑after comparison of your sensations; it records each rating and the session duration to help you notice sensations in the moment.\n\n- Rate each sensation on a 1‑5 scale per screen. \n- Add custom sensations; they’re saved as reusable tags. \n- The practice tracks how long you spend on the exercise. \n- Use the ratings as a mindfulness cue, not a metric of change.",
+      "latency_ms": 10133.9,
+      "tokens": {
+        "prompt_tokens": 2793,
+        "completion_tokens": 296,
+        "total_tokens": 3089
+      },
+      "word_match_pct": 50.0,
+      "error": null
+    },
+    "3": {
+      "id": 3,
+      "bot": "Clinical Educator",
+      "mode": "generic",
+      "question": "What is the Boundary Ladder tool?",
+      "expected_answer": "A tool for setting a boundary with your partner and working through it in escalating levels if it keeps getting tested or broken, with built-in check-ins and a script to help you communicate it.",
+      "source_file": "doc_2599e10e_Boundary_Ladder_FAQ_V1.docx.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "The Boundary Ladder is a tool for setting a boundary with your partner and working through it in escalating levels if it keeps getting tested or broken, with built‑in check‑ins and a script to help you communicate it. You access it under the **Tools** tab, where you can review current boundaries, start a new one, or resume from your **Boundary Queue**. After writing your boundary, you choose Level 1, 2, or 3—higher levels add more serious follow‑up scripts. You log progress by tagging each check‑in as **Wobbling** (struggling) or **Holding** (maintaining), and you can view trends in the Analyzer during your regular coaching sessions.",
+      "latency_ms": 14230.2,
+      "tokens": {
+        "prompt_tokens": 3470,
+        "completion_tokens": 389,
+        "total_tokens": 3859
+      },
+      "word_match_pct": 100.0,
+      "error": null
+    },
+    "4": {
+      "id": 4,
+      "bot": "Clinical Educator",
+      "mode": "generic",
+      "question": "What does the Analyzer track for Boundary Ladder?",
+      "expected_answer": "Things like boundaries set, how many were marked resolved, check-ins logged, follow-ups due, and how many boundaries are at each level.",
+      "source_file": "doc_2599e10e_Boundary_Ladder_FAQ_V1.docx.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q4,\n\nThe Analyzer for Boundary Ladder records the quantitative status of each boundary you’re working on.\n\n- Number of boundaries you’ve set \n- How many have been marked resolved \n- Check‑ins logged for each boundary \n- Follow‑ups that are due \n- Count of boundaries at each escalation level (1, 2, 3)",
+      "latency_ms": 8995.9,
+      "tokens": {
+        "prompt_tokens": 2994,
+        "completion_tokens": 212,
+        "total_tokens": 3206
+      },
+      "word_match_pct": 82.61,
+      "error": null
+    },
+    "5": {
+      "id": 5,
+      "bot": "Clinical Educator",
+      "mode": "generic",
+      "question": "What is Fast Down Shift?",
+      "expected_answer": "A quick tool meant for when you're in an emergency in the moment and need to regulate fast. It offers a small menu of short exercises you can go through right away.",
+      "source_file": "doc_2fe9a351_Fast_Down_Shift_FAQ_V1.docx.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q5,\n\nFast Down Shift is a rapid, in‑the‑moment regulation tool designed for emergency moments when you need immediate calm. It presents a short menu of brief exercises you can activate right away.\n\n- Open the Fast Down Shift tool and view the introductory screen. \n- If you’re ready, click through to the menu of quick exercises. \n- Choose the exercise that feels most helpful (e.g., breath reset, grounding). \n- Complete the brief practice, then close the tool. \n- Your use is logged simply as one session in the Analyzer for you to review later.",
+      "latency_ms": 8899.4,
+      "tokens": {
+        "prompt_tokens": 3022,
+        "completion_tokens": 244,
+        "total_tokens": 3266
+      },
+      "word_match_pct": 81.82,
+      "error": null
+    },
+    "6": {
+      "id": 6,
+      "bot": "Clinical Educator",
+      "mode": "generic",
+      "question": "Does SOLACE track how long I spend on it?",
+      "expected_answer": "Yes, the exercise tracks how long it takes you to go through it.",
+      "source_file": "doc_204a84ce_SOLACE_FAQ_V1.docx.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Yes—SOLACE does track how long you spend on the practice. The exercise automatically records the duration it takes you to move through the five screens, so you can see the total time elapsed after you finish. No extra steps are needed on your part; the timing is built into the tool and is provided only for your personal reference.",
+      "latency_ms": 11316.1,
+      "tokens": {
+        "prompt_tokens": 2404,
+        "completion_tokens": 228,
+        "total_tokens": 2632
+      },
+      "word_match_pct": 84.62,
+      "error": null
+    },
+    "7": {
+      "id": 7,
+      "bot": "Program Advisor",
+      "mode": "sales",
+      "question": "What is the Healing Anxious Attachment Masterclass?",
+      "expected_answer": "A 4-week intensive on-demand video masterclass specifically engineered for anxious attachers",
+      "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q7,\n\nThe Healing Anxious Attachment Masterclass is a 4‑week, on‑demand video program designed to help anxious attachers stop spiraling, self‑soothe abandonment panic, and cultivate emotional security.\n\n- 12 HD video modules plus a downloadable PDF workbook \n- Covers neuroscience of attachment wounds, protest behaviors, somatic regulation, and boundary setting \n- Lifetime portal access with immediate digital delivery \n- Structured for self‑paced learning; no live sessions required \n- Priced at $97 (one‑time payment)\n\n### Recommended Next Step for Your Journey\nTo deepen your healing on this dynamic, Dr. Sarah Hensley's **Healing Anxious Attachment Masterclass** ($97) provides step-by-step guidance. [Explore details and enroll here](https://doctorsarahhensley.com/checkout/anxious-attachment-masterclass).\nTo deepen your healing on this dynamic, Dr. Sarah Hensley's **The Secure Relationship Bundle** ($197) provides step-by-step guidance. [Explore details and enroll here](https://doctorsarahhensley.com/checkout/secure-relationship-bundle).",
+      "latency_ms": 9916.1,
+      "tokens": {
+        "prompt_tokens": 1882,
+        "completion_tokens": 468,
+        "total_tokens": 2350
+      },
+      "word_match_pct": 76.92,
+      "error": null
+    },
+    "8": {
+      "id": 8,
+      "bot": "Program Advisor",
+      "mode": "sales",
+      "question": "What is the price and format of the 4-Week Transformation Package?",
+      "expected_answer": "4-Week Transformation Package: $1,200 | Four 60-minute weekly sessions + direct WhatsApp voice-note support.",
+      "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "The 4‑Week Transformation Package costs $1,200 and includes four 60‑minute weekly sessions plus direct WhatsApp voice‑note support.\n\n### Recommended Next Step for Your Journey\nTo deepen your healing on this dynamic, Dr. Sarah Hensley's **The Secure Relationship Bundle** ($197) provides step-by-step guidance. [Explore details and enroll here](https://doctorsarahhensley.com/checkout/secure-relationship-bundle).\nTo deepen your healing on this dynamic, Dr. Sarah Hensley's **Healing Anxious Attachment Masterclass** ($97) provides step-by-step guidance. [Explore details and enroll here](https://doctorsarahhensley.com/checkout/anxious-attachment-masterclass).",
+      "latency_ms": 11810.9,
+      "tokens": {
+        "prompt_tokens": 2690,
+        "completion_tokens": 334,
+        "total_tokens": 3024
+      },
+      "word_match_pct": 100.0,
+      "error": null
+    },
+    "9": {
+      "id": 9,
+      "bot": "Program Advisor",
+      "mode": "sales",
+      "question": "What is the official booking URL for consultations?",
+      "expected_answer": "https://doctorsarahhensley.com/book-consultation",
+      "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q9,\n\nThe official booking URL for consultations is https://doctorsarahhensley.com/book-consultation.\n\n### Recommended Next Step for Your Journey\nConsider adding **The Science of Attachment: Guide & Workbook** ($27) to deepen your understanding of attachment patterns and support your growth between sessions.",
+      "latency_ms": 10680.6,
+      "tokens": {
+        "prompt_tokens": 1504,
+        "completion_tokens": 439,
+        "total_tokens": 1943
+      },
+      "word_match_pct": 100.0,
+      "error": null
+    },
+    "10": {
+      "id": 10,
+      "bot": "Program Advisor",
+      "mode": "sales",
+      "question": "What is The Attachment Compass: Book & Workbook?",
+      "expected_answer": "Dr. Sarah Hensley's bestselling definitive guide to understanding attachment styles, somatic triggers,",
+      "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q10,\n\nThe Attachment Compass is Dr. Sarah Hensley's bestselling guide paired with a workbook that offers clinically validated attachment style assessments, somatic trigger insights, repair scripts, and journaling templates to help you understand and transform your relational patterns. It’s available in hardcover and digital formats for $27.\n\n### Recommended Next Step for Your Journey\nTo deepen your healing on this dynamic, Dr. Sarah Hensley's **The Science of Attachment: Guide & Workbook** ($27) provides step-by-step guidance. [Explore details and enroll here](https://doctorsarahhensley.com/checkout/attachment-workbook).\nTo deepen your healing on this dynamic, Dr. Sarah Hensley's **The Secure Relationship Bundle** ($197) provides step-by-step guidance. [Explore details and enroll here](https://doctorsarahhensley.com/checkout/secure-relationship-bundle).",
+      "latency_ms": 10106.3,
+      "tokens": {
+        "prompt_tokens": 1505,
+        "completion_tokens": 689,
+        "total_tokens": 2194
+      },
+      "word_match_pct": 69.23,
+      "error": null
+    },
+    "11": {
+      "id": 11,
+      "bot": "Program Advisor",
+      "mode": "sales",
+      "question": "How long is the Healing Anxious Attachment Masterclass?",
+      "expected_answer": "A 4-week intensive on-demand video masterclass specifically engineered for anxious attachers",
+      "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q11,\n\nThe Healing Anxious Attachment Masterclass is a 4‑week, on‑demand video program designed to help anxious attachers stop spiraling, self‑soothe abandonment panic, and cultivate emotional security.\n\n- 12 HD video modules plus a downloadable PDF workbook \n- Covers neuroscience of attachment wounds, protest behaviors, somatic regulation, and boundary setting \n- Lifetime portal access with immediate digital delivery \n- Structured for self‑paced learning; no live sessions required \n- Priced at $97 (one‑time payment)\n\n### Recommended Next Step for Your Journey\nTo deepen your healing on this dynamic, Dr. Sarah Hensley's **Healing Anxious Attachment Masterclass** ($97) provides step-by-step guidance. [Explore details and enroll here](https://doctorsarahhensley.com/checkout/anxious-attachment-masterclass).\nTo deepen your healing on this dynamic, Dr. Sarah Hensley's **The Secure Relationship Bundle** ($197) provides step-by-step guidance. [Explore details and enroll here](https://doctorsarahhensley.com/checkout/secure-relationship-bundle).",
+      "latency_ms": 10339.5,
+      "tokens": {
+        "prompt_tokens": 1882,
+        "completion_tokens": 468,
+        "total_tokens": 2350
+      },
+      "word_match_pct": 76.92,
+      "error": null
+    },
+    "12": {
+      "id": 12,
+      "bot": "Program Advisor",
+      "mode": "sales",
+      "question": "Does the 4-Week Transformation Package include WhatsApp support?",
+      "expected_answer": "Four 60-minute weekly sessions + direct WhatsApp voice-note support.",
+      "source_file": "doc_1a75c3a3_Sales_Programs_and_Masterclasses_Catalog.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q12,\n\nYes—the 4‑Week Transformation Package includes direct WhatsApp voice‑note support alongside the four weekly 60‑minute sessions.\n\n### Recommended Next Step for Your Journey\nConsider the **Healing Anxious Attachment Masterclass** ($97) to deepen your attachment work and complement the transformation package. \n[Enroll here](https://doctorsarahhensley.com/checkout/anxious-attachment-masterclass)",
+      "latency_ms": 9731.5,
+      "tokens": {
+        "prompt_tokens": 1509,
+        "completion_tokens": 396,
+        "total_tokens": 1905
+      },
+      "word_match_pct": 100.0,
+      "error": null
+    },
+    "13": {
+      "id": 13,
+      "bot": "Platform Help",
+      "mode": "platform",
+      "question": "How do I log in to WooCommerce My Account?",
+      "expected_answer": "Go to https://dshstaging.doctorsarahhensley.com/my-account/, enter your Username or email address and Password, and click the Login button.",
+      "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q13,\n\nTo access your WooCommerce My Account, open the My Account page, enter your login credentials, and submit.\n\n1. Navigate to https://dshstaging.doctorsarahhensley.com/my-account/. \n2. Enter the exact email address (or username) you used at checkout. \n3. Type your password. \n4. Click the **Login** button. \n\nIf you don’t receive a confirmation email after logging in, first check your Spam/Junk/Promotions folders. \n\nWhich portal action would you like to take next?",
+      "latency_ms": 9719.4,
+      "tokens": {
+        "prompt_tokens": 1233,
+        "completion_tokens": 296,
+        "total_tokens": 1529
+      },
+      "word_match_pct": 95.24,
+      "error": null
+    },
+    "14": {
+      "id": 14,
+      "bot": "Platform Help",
+      "mode": "platform",
+      "question": "What is the URL for the WooCommerce My Account login page?",
+      "expected_answer": "https://dshstaging.doctorsarahhensley.com/my-account/",
+      "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q14,\n\nThe WooCommerce My Account login page is at **https://dshstaging.doctorsarahhensley.com/my-account/**. \n\n1. Open that URL in your browser. \n2. Enter your username or email address and password, then click **Login**. \n\nWhat would you like to do next—reset a password, view your courses, or something else?",
+      "latency_ms": 11172.2,
+      "tokens": {
+        "prompt_tokens": 1235,
+        "completion_tokens": 457,
+        "total_tokens": 1692
+      },
+      "word_match_pct": 100.0,
+      "error": null
+    },
+    "15": {
+      "id": 15,
+      "bot": "Platform Help",
+      "mode": "platform",
+      "question": "Where do I find the Boundary Ladder tool in the app?",
+      "expected_answer": "Under the Tools tab.",
+      "source_file": "doc_2599e10e_Boundary_Ladder_FAQ_V1.docx.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "I don't have verified information about the Boundary Ladder tool in this guide—please check the appropriate section or contact support.",
+      "latency_ms": 13219.9,
+      "tokens": {
+        "prompt_tokens": 2163,
+        "completion_tokens": 224,
+        "total_tokens": 2387
+      },
+      "word_match_pct": 25.0,
+      "error": null
+    },
+    "16": {
+      "id": 16,
+      "bot": "Platform Help",
+      "mode": "platform",
+      "question": "What topics are covered in the DSH Platform User Guide?",
+      "expected_answer": "Verified Platform Navigation, Account Access, Courses, Coaching Booking, Billing, Policies, and Support Reference",
+      "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q16,\n\nThe DSH Platform User Guide outlines how to navigate the site, manage your account, handle billing, understand session policies, and contact support. \n\n1. Main navigation (Home, Services, Shop, Group Coaching, Self‑Paced Learning, etc.). \n2. Account access: sign‑in, My Account, password reset, order and billing management. \n3. Billing & payment: payment plans (Afterpay, Klarna), insurance/HSA info, refunds and rescheduling rules. \n4. Coaching delivery: Zoom sessions, one free reschedule (≥24 hrs notice), refund eligibility. \n5. Support details: customer service/sales contacts, privacy, terms, fulfillment policies, free webinars and e‑books. \n\nWhich part of the portal would you like to explore next?",
+      "latency_ms": 10051.3,
+      "tokens": {
+        "prompt_tokens": 3774,
+        "completion_tokens": 717,
+        "total_tokens": 4491
+      },
+      "word_match_pct": 69.23,
+      "error": null
+    },
+    "17": {
+      "id": 17,
+      "bot": "Platform Help",
+      "mode": "platform",
+      "question": "What credentials are needed to log in at /my-account/?",
+      "expected_answer": "enter your Username or email address and Password, and click the Login button.",
+      "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q17,\n\nYou need the **username or email address you used at checkout** and the **password you set** to log in at /my-account/. \n\n1. Open https://dshstaging.doctorsarahhensley.com/my-account/. \n2. Enter your exact username or email address. \n3. Enter your password. \n4. Click the **Login** button. \n5. If you don’t remember your password, use “Lost your password?” to reset it. \n\nWould you like help locating a specific course or managing your account settings?",
+      "latency_ms": 10748.1,
+      "tokens": {
+        "prompt_tokens": 1235,
+        "completion_tokens": 256,
+        "total_tokens": 1491
+      },
+      "word_match_pct": 100.0,
+      "error": null
+    },
+    "18": {
+      "id": 18,
+      "bot": "Platform Help",
+      "mode": "platform",
+      "question": "What is the main website domain for the DSH Platform User Guide?",
+      "expected_answer": "https://dshstaging.doctorsarahhensley.com/",
+      "source_file": "doc_520ca4f7_DSH_PLATFORM_USER_GUIDE.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q18,\n\nThe main website domain for the DSH Platform User Guide is **https://dshstaging.doctorsarahhensley.com/**. \n\nWhich area would you like to visit next—My Courses, My Account, Shop, or another section?",
+      "latency_ms": 10423.6,
+      "tokens": {
+        "prompt_tokens": 3398,
+        "completion_tokens": 346,
+        "total_tokens": 3744
+      },
+      "word_match_pct": 100.0,
+      "error": null
+    },
+    "19": {
+      "id": 19,
+      "bot": "Owner Agent",
+      "mode": "owner",
+      "question": "What is Dr. Sarah Hensley's view on online attachment quizzes?",
+      "expected_answer": "Online attachment quizzes are not credible and offer no scientific validity around proper attachment style assessment.",
+      "source_file": "doc_b3b22c3e_DSH_OWNER_FAQS_AND_PHILOSOPHY.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q19,\n\nOnline attachment quizzes are not credible and lack scientific validity; they only give a label without real insight. I rely on a modified Adult Attachment Interview (AAI) with my team to assess nuanced attachment patterns accurately. This approach provides a reliable foundation for the prescriptive coaching that drives lasting relational change.",
+      "latency_ms": 11062.0,
+      "tokens": {
+        "prompt_tokens": 3562,
+        "completion_tokens": 163,
+        "total_tokens": 3725
+      },
+      "word_match_pct": 62.5,
+      "error": null
+    },
+    "20": {
+      "id": 20,
+      "bot": "Owner Agent",
+      "mode": "owner",
+      "question": "What is the difference between self-paced education and Hybrid Group programs?",
+      "expected_answer": "Self-paced coursework provides lifelong access to foundational education, tools, and frameworks, while Hybrid Group programs add live coaching calls, community accountability, real-time attunement, and Q&A tailored to your situation.",
+      "source_file": "doc_b3b22c3e_DSH_OWNER_FAQS_AND_PHILOSOPHY.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q20,\n\nSelf‑paced education gives you permanent access to foundational lessons and tools you can study on your own schedule, whereas Hybrid Group programs combine that content with live coaching calls, community accountability, real‑time attunement, and personalized Q&A.\n\n- Self‑paced: on‑demand videos, worksheets, lifetime access; no live interaction. \n- Hybrid Group: same core curriculum **plus** weekly live sessions led by my trained coaching team. \n- Hybrid includes a supportive cohort for practice and feedback. \n- Real‑time coaching lets me address your specific challenges as they arise. \n- Ideal if you want both structure and interactive guidance.",
+      "latency_ms": 10954.6,
+      "tokens": {
+        "prompt_tokens": 1607,
+        "completion_tokens": 340,
+        "total_tokens": 1947
+      },
+      "word_match_pct": 75.0,
+      "error": null
+    },
+    "21": {
+      "id": 21,
+      "bot": "Owner Agent",
+      "mode": "owner",
+      "question": "What are Dr. Sarah Hensley's nicknames and professional roles?",
+      "expected_answer": "Dr. Sarah Hensley, widely known as \"The Love Doc\" and \"The Dating Decoder,\" is a social psychologist, researcher, educator, podcaster,",
+      "source_file": "doc_cdcfd2d0_DSH_OWNER_VOICE_GUIDE.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q21,\n\nDr. Sarah Hensley is known as “The Love Doc” and “The Dating Decoder,” and she serves as a social psychologist, researcher, educator, podcaster, relationship coach, and Founder & CEO of The Love Doc Relationship Coaching Services.\n\n- Social psychologist and experimental psychology Ph.D.",
+      "latency_ms": 9573.3,
+      "tokens": {
+        "prompt_tokens": 3358,
+        "completion_tokens": 266,
+        "total_tokens": 3624
+      },
+      "word_match_pct": 95.0,
+      "error": null
+    },
+    "22": {
+      "id": 22,
+      "bot": "Owner Agent",
+      "mode": "owner",
+      "question": "How does Dr. Hensley compare attachment coaching to traditional talk therapy?",
+      "expected_answer": "Rather than spending years simply dissecting past history, Dr. Hensley compares attachment coaching to a sports coach providing immediate, play-by-play winning strategies for the current game.",
+      "source_file": "doc_cdcfd2d0_DSH_OWNER_VOICE_GUIDE.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q22,\n\nAttachment coaching is prescriptive, goal‑oriented, and behavior‑focused, while traditional talk therapy is open‑ended, insight‑driven, and centered on processing past wounds.\n\n- Coaching sets specific relational goals and provides concrete tools you practice daily. \n- Therapists guide self‑reflection to gain awareness of past experiences and emotions. \n- Coaching emphasizes forward‑moving skill development (e.g., nervous‑system regulation, somatic practices). \n- Therapy offers a safe space for deep emotional processing and understanding underlying trauma. \n- For dismissive avoidants, coaching avoids triggering defenses by focusing on actionable behaviors rather than immediate vulnerability.",
+      "latency_ms": 9622.0,
+      "tokens": {
+        "prompt_tokens": 3451,
+        "completion_tokens": 270,
+        "total_tokens": 3721
+      },
+      "word_match_pct": 35.71,
+      "error": null
+    },
+    "23": {
+      "id": 23,
+      "bot": "Owner Agent",
+      "mode": "owner",
+      "question": "Does self-paced coursework provide lifelong access?",
+      "expected_answer": "Self-paced coursework provides lifelong access to foundational education, tools, and frameworks,",
+      "source_file": "doc_b3b22c3e_DSH_OWNER_FAQS_AND_PHILOSOPHY.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q23,\n\nYes—self‑paced coursework gives you lifelong access to the core education, tools, and frameworks. \n\n- Log in anytime to review lessons or download resources. \n- Updates to the material are added automatically for all existing participants. \n- No expiration date limits your continued learning.",
+      "latency_ms": 9908.6,
+      "tokens": {
+        "prompt_tokens": 1261,
+        "completion_tokens": 158,
+        "total_tokens": 1419
+      },
+      "word_match_pct": 83.33,
+      "error": null
+    },
+    "24": {
+      "id": 24,
+      "bot": "Owner Agent",
+      "mode": "owner",
+      "question": "Can Dr. Hensley's action plans help couples in crisis even when therapy failed?",
+      "expected_answer": "Her action plans help both couples in crisis (even when therapy previously failed or divorce has been filed)",
+      "source_file": "doc_cdcfd2d0_DSH_OWNER_VOICE_GUIDE.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q24,\n\nYes—my action‑plan framework can move couples forward when traditional therapy hasn’t worked.\n\n- Use clear, behavior‑focused tools (transparency, honest communication, boundary setting). \n- Identify and address the attachment wound driving the crisis. \n- Practice nervous‑system regulation to stay calm during tough conversations. \n- Follow a step‑by‑step plan for accountability and consistent practice. \n- Engage a certified Hensley coach for guided support and skill‑building.",
+      "latency_ms": 9938.7,
+      "tokens": {
+        "prompt_tokens": 3719,
+        "completion_tokens": 243,
+        "total_tokens": 3962
+      },
+      "word_match_pct": 27.78,
+      "error": null
+    },
+    "25": {
+      "id": 25,
+      "bot": "Learning Agent",
+      "mode": "learning",
+      "question": "What is the Achieving Your Attachment Security Self-Paced Coaching Program?",
+      "expected_answer": "Comprehensive self-paced version of Dr. Hensley's 12-week signature curriculum accompanied by the 90-page interactive master workbook.",
+      "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q25,\n\nThe Achieving Your Attachment Security Self‑Paced Coaching Program is the full 12‑week Dr. Hensley curriculum delivered for independent study, paired with the 90‑page interactive master workbook that walks you through the four core chapters and 20 detailed modules on attachment science, each attachment style, conflict resolution, and secure relationship practices.\n\n- Access the digital curriculum and workbook through your student portal. \n- Follow the weekly module schedule (e.g., Chapter 1 – Attachment Science, Module 6 – The No‑Fail Conflict Resolution Plan). \n- Complete workbook exercises and reflection prompts after each module. \n- Track progress in the built‑in accountability tracker. \n- Use the provided communication scripts and conflict‑resolution plan to practice skills in real relationships.",
+      "latency_ms": 8277.2,
+      "tokens": {
+        "prompt_tokens": 2586,
+        "completion_tokens": 375,
+        "total_tokens": 2961
+      },
+      "word_match_pct": 65.0,
+      "error": null
+    },
+    "26": {
+      "id": 26,
+      "bot": "Learning Agent",
+      "mode": "learning",
+      "question": "How many weeks is Dr. Hensley's signature curriculum in the Achieving Your Attachment Security Self-Paced Coaching Program?",
+      "expected_answer": "12-week signature curriculum accompanied by the 90-page interactive master workbook.",
+      "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q26,\n\nThe Achieving Your Attachment Security Self‑Paced Coaching Program’s signature curriculum runs for 12 weeks.",
+      "latency_ms": 10420.2,
+      "tokens": {
+        "prompt_tokens": 3873,
+        "completion_tokens": 189,
+        "total_tokens": 4062
+      },
+      "word_match_pct": 33.33,
+      "error": null
+    },
+    "27": {
+      "id": 27,
+      "bot": "Learning Agent",
+      "mode": "learning",
+      "question": "How many pages is the interactive master workbook for Achieving Your Attachment Security?",
+      "expected_answer": "90-page interactive master workbook.",
+      "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q27,\n\nThe interactive master workbook for the Achieving Your Attachment Security program is 90 pages long.",
+      "latency_ms": 11428.8,
+      "tokens": {
+        "prompt_tokens": 2587,
+        "completion_tokens": 191,
+        "total_tokens": 2778
+      },
+      "word_match_pct": 80.0,
+      "error": null
+    },
+    "28": {
+      "id": 28,
+      "bot": "Learning Agent",
+      "mode": "learning",
+      "question": "What is the purpose of the Learning Agent Master Curriculum & Study Guide?",
+      "expected_answer": "This document serves as the authoritative academic repository and instructional guide for the DSH Learning Agent",
+      "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q28,\n\nThe Learning Agent Master Curriculum & Study Guide serves as the definitive academic reference that defines the course content, structure, and Socratic tutoring protocol for Dr. Hensley’s programs.\n\n- Consolidates all syllabi, lesson modules, and workbook sections in one place. \n- Outlines the pedagogical mandate and the 3‑Tier Socratic Guidance Rubric. \n- Provides the framework the Learning Agent uses to guide students toward self‑discovery. \n- Ensures consistent, evidence‑based instruction across all courses and workshops. \n- Supports student mastery by linking concepts to specific modules and exercises.",
+      "latency_ms": 10302.5,
+      "tokens": {
+        "prompt_tokens": 3340,
+        "completion_tokens": 286,
+        "total_tokens": 3626
+      },
+      "word_match_pct": 62.5,
+      "error": null
+    },
+    "29": {
+      "id": 29,
+      "bot": "Learning Agent",
+      "mode": "learning",
+      "question": "Is there a course on getting an ex back in the Learning Agent curriculum?",
+      "expected_answer": "How to Get Your Ex Back the Secure Way with Dr. Sarah Hensley",
+      "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q29,\n\nYes—Dr. Hensley offers the “How to Get Your Ex Back the Secure Way” self‑paced program within the Learning Agent curriculum.\n\n- Find it listed under the specialized self‑paced programs in the course catalog. \n- Review the four chapters: Attachment Science in Breakups, Toxic Hope & Needs Audit, Attachment‑Specific No Contact Strategy, and Secure Reconciliation Blueprint. \n- Complete the associated workbook exercises for each chapter. \n- Apply the attachment‑specific No Contact protocols to your situation. \n- If you want deeper support, consider the Secure Relationship Bundle, which includes this program plus communication scripts and additional workshop materials.",
+      "latency_ms": 11139.0,
+      "tokens": {
+        "prompt_tokens": 3490,
+        "completion_tokens": 328,
+        "total_tokens": 3818
+      },
+      "word_match_pct": 84.62,
+      "error": null
+    },
+    "30": {
+      "id": 30,
+      "bot": "Learning Agent",
+      "mode": "learning",
+      "question": "Which organization published the Learning Agent Master Curriculum & Study Guide?",
+      "expected_answer": "Dr. Sarah Hensley | Hensley Media & Consulting, LLC",
+      "source_file": "doc_baeeeb83_Learning_Agent_Curriculum_and_Study_Guide.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q30,\n\nThe Learning Agent Master Curriculum & Study Guide was published by **Hensley Media & Consulting, LLC**.",
+      "latency_ms": 9926.4,
+      "tokens": {
+        "prompt_tokens": 3061,
+        "completion_tokens": 156,
+        "total_tokens": 3217
+      },
+      "word_match_pct": 71.43,
+      "error": null
+    },
+    "31": {
+      "id": 31,
+      "bot": "Coaching Agent",
+      "mode": "coaching",
+      "question": "What does 'E — Emotional Safety & Non-Punitive Repair' mean in the Coaching Agent Playbook?",
+      "expected_answer": "Complete the interaction with reassurance and affectionate connection. Eliminate punitive aftermath behaviors such as the cold shoulder, passive aggression, or withholding intimacy. Re-establish emotional safety through consistent warmth.",
+      "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q31,\n\n\"E — Emotional Safety & Non‑Punitive Repair\" means ending a conflict by re‑establishing a sense of safety for both partners and avoiding any punitive reactions. \n\n- Offer reassurance and affectionate connection right after the issue. \n- Eliminate cold‑shoulder, passive‑aggressive, or intimacy‑withholding behaviors. \n- Consistently show warmth to signal safety. \n- Acknowledge the hurt and explicitly repair the emotional breach. \n- Keep the interaction non‑defensive so future openness feels safe.",
+      "latency_ms": 12490.2,
+      "tokens": {
+        "prompt_tokens": 3473,
+        "completion_tokens": 308,
+        "total_tokens": 3781
+      },
+      "word_match_pct": 68.97,
+      "error": null
+    },
+    "32": {
+      "id": 32,
+      "bot": "Coaching Agent",
+      "mode": "coaching",
+      "question": "What is the purpose of the Coaching Agent Interactive Playbook?",
+      "expected_answer": "This playbook establishes the operational standards, clinical frameworks, and interactive dialogue flows for the DSH Coaching Agent",
+      "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+      "source_page": "Page 1",
+      "rag_answer": "Hi Eval_35_q32,\n\nThe Coaching Agent Interactive Playbook defines how the DSH Coaching Agent should operate, outlining standards, clinical frameworks, and step‑by‑step dialogue flows so coaches can help clients self‑regulate their nervous system, uncover attachment wounds, use non‑defensive communication, and resolve relationship conflicts. \n\n- Sets operational and safety protocols. \n- Provides somatic regulation techniques (Fast Down Shift, Havening). \n- Guides the 4‑phase reflective conversation (check‑in, core wound, attachment need, SOLACE script). \n- Details the SOLACE communication framework and Boundary Ladder. \n- Ensures consistent, evidence‑based coaching practice.",
+      "latency_ms": 9858.2,
+      "tokens": {
+        "prompt_tokens": 3429,
+        "completion_tokens": 277,
+        "total_tokens": 3706
+      },
+      "word_match_pct": 82.35,
+      "error": null
+    },
+    "33": {
+      "id": 33,
+      "bot": "Coaching Agent",
+      "mode": "coaching",
+      "question": "What punitive aftermath behaviors should be eliminated in Emotional Safety & Non-Punitive Repair?",
+      "expected_answer": "Eliminate punitive aftermath behaviors such as the cold shoulder, passive aggression, or withholding intimacy.",
+      "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q33,\n\nEliminate any punitive aftermath actions that undermine emotional safety, such as:\n\n- Giving the cold shoulder \n- Engaging in passive‑aggressive remarks or behaviors \n- Withholding intimacy or affection \n- Using silent treatment as punishment \n- Any other retaliatory actions that create distance or fear.",
+      "latency_ms": 12365.9,
+      "tokens": {
+        "prompt_tokens": 1527,
+        "completion_tokens": 211,
+        "total_tokens": 1738
+      },
+      "word_match_pct": 92.86,
+      "error": null
+    },
+    "34": {
+      "id": 34,
+      "bot": "Coaching Agent",
+      "mode": "coaching",
+      "question": "How is emotional safety re-established after an interaction?",
+      "expected_answer": "Re-establish emotional safety through consistent warmth.",
+      "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Hi Eval_35_q34,\n\nRe‑establish emotional safety by:\n\n- Offering sincere reassurance and affection right after the conflict. \n- Explicitly apologizing for any hurtful actions and stating your intent to keep the space warm. \n- Dropping punitive behaviors (cold shoulder, passive aggression, withholding intimacy). \n- Consistently showing warmth through kind words, touch, or supportive gestures. \n- Following the No‑Fail Conflict Resolution steps (softened presentation, active listening, scheduled timeout) to reinforce safety.",
+      "latency_ms": 10145.2,
+      "tokens": {
+        "prompt_tokens": 1520,
+        "completion_tokens": 201,
+        "total_tokens": 1721
+      },
+      "word_match_pct": 85.71,
+      "error": null
+    },
+    "35": {
+      "id": 35,
+      "bot": "Coaching Agent",
+      "mode": "coaching",
+      "question": "What is the Daily Rule in The No-Fail Conflict Resolution Protocol?",
+      "expected_answer": "Daily Rule: Only ONE",
+      "source_file": "doc_94de6183_Coaching_Agent_Interactive_Playbook.pdf",
+      "source_page": "Page 2",
+      "rag_answer": "Only ONE partner may bring up a complaint per 24‑hour period ('Talking Partner'). The 'Listening Partner' receives the issue without defending and is forbidden from counter‑complaining on that day.",
+      "latency_ms": 9978.3,
+      "tokens": {
+        "prompt_tokens": 2087,
+        "completion_tokens": 233,
+        "total_tokens": 2320
+      },
+      "word_match_pct": 50.0,
+      "error": null
+    }
+  }
+}

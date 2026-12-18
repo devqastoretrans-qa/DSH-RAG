@@ -175,6 +175,13 @@ const QUICK_PRESETS: QuickPromptPreset[] = [
     mode: 'generic',
   },
   {
+    id: 'boundary_ladder',
+    category: 'Boundaries',
+    label: 'How does the Boundary Ladder work?',
+    prompt: 'What is the Boundary Ladder tool and how do I use its escalating levels?',
+    mode: 'generic',
+  },
+  {
     id: 'sales_masterclass',
     category: 'Advisor',
     label: 'Best $97 masterclass for attachment healing',
@@ -186,6 +193,20 @@ const QUICK_PRESETS: QuickPromptPreset[] = [
     category: 'Bundle',
     label: 'What is included in the Secure Bundle?',
     prompt: 'What is included in the Secure Bundle and what is the investment?',
+    mode: 'sales',
+  },
+  {
+    id: 'sales_transformation',
+    category: 'Coaching',
+    label: '4-Week Transformation Package details',
+    prompt: 'What is the price and format of the 4-Week Transformation Package?',
+    mode: 'sales',
+  },
+  {
+    id: 'sales_compass',
+    category: 'Book & Workbook',
+    label: 'What is The Attachment Compass?',
+    prompt: 'Tell me about The Attachment Compass: Book & Workbook and who it is for.',
     mode: 'sales',
   },
   {
@@ -285,6 +306,20 @@ const QUICK_PRESETS: QuickPromptPreset[] = [
     label: 'Set a level 1 boundary with empathy',
     prompt: 'Help me craft a Level 1 Boundary statement that communicates my need without provoking defensive pushback.',
     mode: 'coaching',
+  },
+  {
+    id: 'coaching_conflict',
+    category: 'Conflict Protocol',
+    label: 'No-Fail Conflict Resolution Protocol',
+    prompt: 'Guide me through the Daily Rule and steps of The No-Fail Conflict Resolution Protocol.',
+    mode: 'coaching',
+  },
+  {
+    id: 'learning_workbook',
+    category: 'Curriculum',
+    label: '12-week curriculum & 90-page workbook',
+    prompt: 'What is covered in the 12-week Achieving Your Attachment Security curriculum and 90-page workbook?',
+    mode: 'learning',
   },
 ];
 
@@ -1465,9 +1500,7 @@ export const App: React.FC = () => {
     if (activeMode === 'coaching') {
       return QUICK_PRESETS.filter((p) => p.mode === 'coaching');
     }
-    return QUICK_PRESETS.filter(
-      (p) => p.mode === activeMode || p.mode === 'generic'
-    );
+    return QUICK_PRESETS.filter((p) => p.mode === activeMode);
   }, [activeMode, platformActions]);
 
   return (
