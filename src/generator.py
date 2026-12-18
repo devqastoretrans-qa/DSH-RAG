@@ -1171,11 +1171,6 @@ class OpenAIGeneratorService:
             # Disabled hard-coded sales_catalog.py upsells; answer strictly from ingested documents.
             recommended_products = []
             catalog_text = ""
-            for p in (recommended_products or []):
-                catalog_summary.append(
-                    f"- {p['name']} ({p['price']}): {p['description']} | Checkout: {p['checkout_url']}"
-                )
-            catalog_text = "\n".join(catalog_summary) if catalog_summary else "No unowned products remaining in catalog."
 
         system_prompt = self._build_system_prompt(mode=mode) + _ANSWER_STYLE_DIRECTIVE + _PER_BOT_ADDONS.get(mode, "")
 
